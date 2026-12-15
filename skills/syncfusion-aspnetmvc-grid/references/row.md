@@ -1,4 +1,4 @@
-﻿# Row in ASP.NET MVC Grid
+# Row in ASP.NET MVC Grid
 
 Configure row appearance, templates, drag-and-drop, pinning, and spanning.
 
@@ -143,12 +143,45 @@ Freeze rows at the top of the grid:
 
 ## Row Height
 
-Set uniform row height:
+Set uniform row height, or customize header/footer row heights:
 
 ```cshtml
 @Html.EJS().Grid("Grid")
     .RowHeight(60)
+    .HeaderRowHeight(50)
+    .FooterRowHeight(50)
     .Columns(col => { /* ... */ })
+    .Render()
+```
+
+For dynamic per-row height with DOM virtualization, use `EnableDomVirtualization(true)` and `SetRowHeight("setRowHeight")`.
+
+To disable row hover highlighting, set `.EnableHover(false)`.
+
+## Empty Record Mode
+
+Control how the empty record row behaves when the Grid has no records (`EmptyRecordMode`):
+- `"Sticky"` — keeps the empty record row visible during scrolling
+- `"Normal"` — allows the empty record row to scroll with the Grid content
+
+```cshtml
+@Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .EmptyRecordMode("Sticky")
+    .Columns(col => { /* ... */ })
+    .Render()
+```
+
+## Row Number Column
+
+Display automatic row numbers without a data source field by setting `col.Type("RowNumber")`. The Grid updates row numbers automatically on paging, sorting, filtering, and grouping:
+
+```cshtml
+@Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .AllowSorting(true).AllowFiltering(true)
+    .Columns(col => {
+        col.Type("RowNumber").TextAlign(Syncfusion.EJ2.Grids.TextAlign.Center).Add();
+        col.Field("OrderID").HeaderText("Order ID").IsPrimaryKey(true).Width("120").Add();
+    })
     .Render()
 ```
 

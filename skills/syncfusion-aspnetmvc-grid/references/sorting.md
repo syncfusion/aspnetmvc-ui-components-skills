@@ -1,4 +1,4 @@
-﻿# Sorting in ASP.NET MVC Grid
+# Sorting in ASP.NET MVC Grid
 
 Sort grid records by clicking column headers or programmatically via API.
 

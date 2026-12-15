@@ -1,4 +1,4 @@
-﻿# Editing in ASP.NET MVC Grid
+# Editing in ASP.NET MVC Grid
 
 Enable CRUD operations using `EditSettings`. Requires a primary key column (`IsPrimaryKey(true)`).
 
@@ -51,6 +51,7 @@ Use this reference when you need to:
 | `Normal` (default) | Inline row editing — selected row enters edit state |
 | `Dialog` | Opens a dialog window with all editable fields |
 | `Batch` | Edit multiple cells; save all at once with `batchSave()` |
+| `Cell` | Cell-by-cell editing — click a cell to edit it |
 
 ## Normal (Inline) Editing
 
@@ -101,6 +102,89 @@ Wizard-style dialog: use `EditSettings.Template` to define multi-step form in di
 - **Update** toolbar saves all pending changes via `batchSave()`
 - Show confirmation before saving: `.EditSettings(edit => edit.ShowConfirmDialog(true))`
 - Update a cell programmatically: `grid.updateCell(rowIndex, 'FieldName', value)`
+
+## Cell Editing
+
+Cell editing allows users to modify individual cells inline by clicking and updating values directly within the grid. It is the fastest way to update data, enabling quick edits with a single click and immediate saving.
+
+```cshtml
+.EditSettings(edit => edit.AllowAdding(true).AllowEditing(true).AllowDeleting(true).Mode(Syncfusion.EJ2.Grids.EditMode.Cell))
+```
+
+### Undo/Redo for Batch Editing
+
+It automatically tracks all changes (cell edits, row additions, and row deletions) and allows users to revert or reapply them before saving.
+
+- **Undo**: Reverts the last change (edit, add, or delete operation) — Press **Ctrl + Z**
+- **Redo**: Restores an undo action — Press **Ctrl + Y**
+- Works automatically when `EnableUndoRedo` is set to true in edit settings
+- Undo/Redo buttons appear in the toolbar when added
+- Default stack limit: 20 actions (controlled by `UndoRedoLimit` property)
+
+#### Enable Undo/Redo
+
+```cshtml
+@Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .Columns(col => {
+        col.Field("OrderID").HeaderText("Order ID").IsPrimaryKey(true).Width("100").Add();
+        col.Field("CustomerID").HeaderText("Customer").Width("150").Add();
+        col.Field("Freight").HeaderText("Freight").Format("C2").Width("120").Add();
+    })
+    .EditSettings(edit => edit.AllowAdding(true).AllowEditing(true).AllowDeleting(true).Mode(Syncfusion.EJ2.Grids.EditMode.Batch).EnableUndoRedo(true);)
+    .Toolbar(new List<string> { "Add", "Delete", "Update", "Cancel", "Undo", "Redo" })
+    .Render()
+```
+
+#### Control Undo/Redo Stack Limit
+
+The `undoRedoLimit` property controls the maximum number of undo and redo actions stored in the stack. Only applies to batch editing. Default value is `20` actions.
+
+```cshtml
+EditSettings(edit => edit.AllowAdding(true).AllowEditing(true).AllowDeleting(true).Mode(Syncfusion.EJ2.Grids.EditMode.Batch).EnableUndoRedo(true).UndoRedoLimit("50");)
+```
+
+### Cancel Cell Editing Based on Condition
+
+Cancel the edit operations for particular a cell based on specific conditions.
+
+```cshtml
+EditSettings(edit => edit.AllowAdding(true).AllowEditing(true).AllowDeleting(true).Mode(Syncfusion.EJ2.Grids.EditMode.Cell);)
+```
+
+```javascript
+function actionBegin(args) {
+    if (args.requestType === 'beginEdit') {
+      // Prevent editing completed orders
+      if (args.rowData['Status'] === 'Completed') {
+        args.cancel = true;
+        alert('Cannot edit completed orders');
+      }
+      // Prevent editing specific columns
+      if (args.columnName === 'OrderID') {
+        args.cancel = true;
+      }
+    }
+}
+```
+
+### Single-Click Cell Editing
+
+Enable cell editing with a single click instead of double-click:
+
+```cshtml
+EditSettings(edit => edit.AllowAdding(true).AllowEditing(true).AllowDeleting(true).Mode(Syncfusion.EJ2.Grids.EditMode.Cell);)
+```
+
+```javascript
+var grid = document.getElementById("Grid").instances[0];
+function onClick(args) {
+    if (args.target.classList.contains('e-rowcell')) {
+    const rowIndex = parseInt(args.target.getAttribute('data-index'));
+    const colIndex = parseInt(args.target.getAttribute('aria-colindex')) - 1;
+    grid.editModule.editCell(rowIndex, grid.getColumnByIndex(colIndex).field);
+  }
+}
+```
 
 ## Disable Editing for Specific Columns
 

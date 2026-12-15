@@ -1,4 +1,4 @@
-﻿# Excel Export in ASP.NET MVC Grid
+# Excel Export in ASP.NET MVC Grid
 
 Export grid data to Excel (.xlsx) format. Trigger via toolbar or programmatically.
 
@@ -152,14 +152,42 @@ public ActionResult ExcelExport(string gridModel)
 
 ## Export Multiple Grids to Single File
 
+Specify the grid IDs in `ExportGrids` and configure `multipleExport` in `ExcelExportProperties` (`type: 'AppendToPage'` with `blankRows`, or `type: 'NewSheet'`):
+
+```cshtml
+@{
+    string[] exportGrids = { "firstGrid", "secondGrid" };
+}
+@Html.EJS().Grid("firstGrid").DataSource((IEnumerable<object>)ViewBag.firstGridData)
+    .AllowExcelExport(true).ExportGrids(exportGrids)
+    .Toolbar(new List<string> { "ExcelExport" }).ToolbarClick("toolbarClick")
+    .Columns(col => { /* ... */ }).Render()
+```
+
 ```javascript
-var firstGridProperties = { dataSource: firstGridData };
-var secondGridProperties = { dataSource: secondGridData };
-var grid1 = document.getElementById('Grid1').ej2_instances[0];
-grid1.excelExport(firstGridProperties, true);           // isBlob = true
-grid1.pdfExportComplete = function() {};
-var grid2 = document.getElementById('Grid2').ej2_instances[0];
-// chain exports using exportComplete event
+function toolbarClick(args) {
+    var firstGrid = document.getElementById('firstGrid').ej2_instances[0];
+    if (args.item.id === 'firstGrid_excelexport') {
+        var props = { multipleExport: { type: 'AppendToPage', blankRows: 2 } }; // or type: 'NewSheet'
+        firstGrid.excelExport(props, true);
+    }
+}
+```
+
+## Show Spinner While Exporting
+
+```javascript
+function toolbarClick(args) {
+    var grid = document.getElementById('Grid').ej2_instances[0];
+    if (args.item.id === 'Grid_excelexport') {
+        grid.showSpinner();
+        grid.excelExport();
+    }
+}
+function excelExportComplete() {
+    var grid = document.getElementById('Grid').ej2_instances[0];
+    grid.hideSpinner();
+}
 ```
 
 ## CSV Export

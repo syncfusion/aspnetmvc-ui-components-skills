@@ -81,6 +81,38 @@ Filter bar appears below column headers:
     .Render()
 ```
 
+### Excel Filter Mode
+
+The Excel filter menu opens from the column header. It holds sorting, clear filter, and a sub-menu for advanced filters.
+
+```html
+@Html.EJS().TreeGrid("TreeGrid")
+    .DataSource((IEnumerable<object>)ViewBag.dataSource)
+    .AllowFiltering()
+    .FilterSettings(filter => filter.Type(Syncfusion.EJ2.TreeGrid.FilterType.Excel))
+    .ChildMapping("Children")
+    .TreeColumnIndex(1)
+    .Columns(col =>
+    {
+        col.Field("TaskId").HeaderText("Task ID").Width(90).Add();
+        col.Field("TaskName").HeaderText("Task Name").Width(140).Add();
+        col.Field("Duration").HeaderText("Duration").Width(190).Add();
+    })
+    .Render()
+```
+
+**Change the default operator:** the Excel filter uses `startsWith` for text columns. To use `contains`, change the operator in `actionBegin`:
+
+```html
+<script>
+    function actionBegin(args) {
+        if (args.requestType === 'filtersearchbegin' && args.column.type === 'string') {
+            args.operator = 'contains';
+        }
+    }
+</script>
+```
+
 ### Menu Filter Mode
 
 ```html

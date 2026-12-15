@@ -1,4 +1,4 @@
-﻿# Aggregates in ASP.NET MVC Grid
+# Aggregates in ASP.NET MVC Grid
 
 Aggregates display summary values (Sum, Average, Min, Max, Count) in footer, group footer, and group caption rows. Configure using the `Aggregates` builder with `Field` and `Type` as minimum required properties.
 
@@ -116,6 +116,33 @@ function customAggregateFn(data, column) {
 ```
 
 > Access custom value in template using `${Custom}`.
+
+## Footer Aggregates with Column Virtualization
+
+Column virtualization renders only visible columns to improve performance. Footer aggregates calculate on the entire dataset and stay visible while scrolling horizontally.
+
+### Simple Setup
+
+```cshtml
+@Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource).EnableColumnVirtualization(true)
+    .Columns(col => {
+        col.Field("OrderID").HeaderText("Order ID").Width("120").Add();
+        col.Field("Freight").HeaderText("Freight").Format("C2").Width("120").Add();
+        col.Field("ShipCountry").HeaderText("Ship Country").Width("150").Add();
+    })
+    .Aggregates(gridAggregation => {
+        gridAggregation.Columns(new List<Syncfusion.EJ2.Grids.GridAggregateColumn>() {
+            new Syncfusion.EJ2.Grids.GridAggregateColumn() { Field = "Freight", Type = "Sum", FooterTemplate = "Sum: ${Sum}" }
+        }).Add();
+    })
+    .Render()
+```
+
+### Key Points
+
+- **Enable column virtualization:** Set `EnableColumnVirtualization` to true.
+- **Aggregates work normally:** Define footer aggregates as usual
+- **Scrolling:** Footer stays visible and shows correct aggregate values
 
 ## Reactive Aggregates (Batch Editing)
 

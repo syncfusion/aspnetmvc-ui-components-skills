@@ -3,6 +3,7 @@
 ## Table of Contents
 - [Classic Layout](#classic-layout)
 - [Simplified Layout](#simplified-layout)
+- [Overflow Priority for Items](#overflow-priority-for-items)
 - [Minimized State](#minimized-state)
 - [Show/Hide Layout Switcher](#showhide-layout-switcher)
 - [Resizing Behavior](#resizing-behavior)
@@ -173,6 +174,45 @@ group.Header("Font").Orientation(ItemOrientation.Row).GroupIconCss("e-icons e-bo
         // items that may overflow go here
     }).Add();
 ```
+
+### Overflow Priority for Items
+
+The `OverflowPriority` property (on a Ribbon item, applies to every item type) sets the order in which eligible Ribbon items move from the line into overflow as the width decreases.
+
+**When it applies:** only in the **Simplified** layout when **at least one group in the tab has `EnableGroupOverflow`** enabled. Then group-level `Priority` does not decide item overflow order. If no group enables group overflow, `OverflowPriority` is ignored and group `Priority` decides the order in which groups move into overflow in the Simplified layout.
+
+**Eligibility:** only items whose `DisplayOptions` is `Auto` or `Simplified | Overflow` can move into overflow. Items from groups with `EnableGroupOverflow` go to that group's popup; items from other groups go to the tab's common overflow popup.
+
+**`RibbonOverflowPriority` values** (higher numeric value leaves the line first):
+
+| Priority | Value | Behavior |
+| --- | --- | --- |
+| `OverflowFirst` | `5` (default) | Moves into overflow first. |
+| `Low` | `4` | After all `OverflowFirst` items. |
+| `Medium` | `3` | After all `Low` items. |
+| `High` | `2` | After all `Medium` items. |
+| `Critical` | `1` | Stays on the line while any non-critical item remains. |
+
+- Same priority: the **rightmost** item moves into overflow first.
+- **Invalid value** (non-integer or outside `1`-`5`): treated as `RibbonOverflowPriority.OverflowFirst`.
+
+```cshtml
+items.Type(RibbonItemType.Button)
+    .OverflowPriority(RibbonOverflowPriority.High)
+    .ButtonSettings(button => button.Content("Undo").IconCss("e-icons e-undo"))
+    .Add();
+```
+
+Use the Simplified active layout and `EnableGroupOverflow(true)` on the groups.
+
+**Narrowing and widening:**
+- Narrowing: eligible items overflow in the order above; `Critical` items stay on the line until all non-critical items have overflowed.
+- When the Ribbon keeps shrinking, it switches to the **common overflow popup**: items in group overflow popups move into it and `Critical` items begin moving into it.
+- Widening: `Critical` items return first. At the width where it switched, the group overflow popups are rebuilt before the rest return; the remaining items return in reverse priority order (`High`, `Medium`, `Low`, `OverflowFirst`) only when there is enough space; same priority: the **leftmost** returns first.
+
+**Default-priority groups:** when no item in a group has a non-default `OverflowPriority` (all `OverflowFirst`), the group is a default priority group. If `EnableGroupOverflow` is on and no item of the group remains on the line, the group overflow button is removed; the last item and the items in the group overflow popup move into the tab's common overflow popup.
+
+**`OverflowPriority` vs group `Priority`:** `RibbonItem.OverflowPriority` is item-level and controls item overflow order in Simplified layout when at least one group has group overflow enabled. `RibbonGroup.Priority` is group-level and controls group collapse/expand order in Classic layout and group overflow order in Simplified layout when no group enables group overflow.
 
 ---
 

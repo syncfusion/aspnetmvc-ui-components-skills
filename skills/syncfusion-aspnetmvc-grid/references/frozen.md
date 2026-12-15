@@ -1,4 +1,4 @@
-﻿# Frozen Rows and Columns in ASP.NET MVC Grid
+# Frozen Rows and Columns in ASP.NET MVC Grid
 
 Keep rows or columns always visible while scrolling horizontally or vertically.
 
@@ -113,6 +113,18 @@ var rightCells = grid.getRowByIndex(1).querySelectorAll('.e-rightfreeze');
 | `grid.getRowByIndex(index)` | Get a row by its index |
 | `grid.getCellFromIndex(rowIndex, colIndex)` | Get a specific cell element |
 | `grid.getDataRows()` | Get all viewport data rows |
+
+## Deprecated Methods
+
+The frozen left, right, and movable sections now render in a single table. Use these alternatives:
+
+| Deprecated | Use instead |
+|------------|-------------|
+| `getMovableRows()`, `getFrozenRightRows()` | `getRows()` + `.e-unfreeze` / `.e-rightfreeze` selectors |
+| `getMovableRowByIndex()`, `getFrozenRowByIndex()`, `getFrozenRightRowByIndex()` | `getRowByIndex()` + `.e-leftfreeze` / `.e-unfreeze` / `.e-rightfreeze` |
+| `getMovableCellFromIndex()`, `getFrozenRightCellFromIndex()` | `getCellFromIndex(row, col)` |
+| `getMovableDataRows()`, `getFrozenRightDataRows()`, `getFrozenDataRows()` | `getDataRows()` + class selectors |
+| `getMovableColumnHeaderByIndex()`, `getFrozenRightColumnHeaderByIndex()`, `getFrozenLeftColumnHeaderByIndex()` | `getColumnHeaderByIndex()` |
 
 ## Limitations
 

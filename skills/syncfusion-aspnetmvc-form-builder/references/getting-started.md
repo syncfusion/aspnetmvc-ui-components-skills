@@ -82,11 +82,13 @@ Pass a schema from `ViewData` to the `Schema` HTML Helper property:
 @using Syncfusion.EJ2.FormBuilder
 
 <div class="control-section">
-    @Html.EJS().FormBuilder("form-builder-control")
+    @(Html.EJS().FormBuilder("form-builder-control")
         .Schema(ViewData["formSchema"])
-        .Render()
+        .Render())
 </div>
 ```
+
+Use `@(Html...)` when the helper chain spans multiple lines. In ASP.NET MVC 5, the implicit `@Html...` expression ends at the newline, so the remaining fluent methods are not part of the Razor expression.
 
 ```csharp
 public ActionResult Index()
@@ -136,17 +138,34 @@ Use these HTML Helper properties on `FormBuilder`:
 | `ToolboxCategories` | model collection | `null` | Configures toolbox categories. |
 | `ToolboxItems` | model collection | `[]` | Supplies toolbox items and templates. |
 | `Schema` | schema model or JSON | `null` | Loads the form schema for editing. |
+| `EnableFileUploadImport` | `bool` | `false` | Enables file selection in the schema import dialog. |
+| `EnableInlineEditing` | `bool` | `false` | Enables editing supported canvas text directly; requires the Inline Editing module. |
+| `AiAssistantSettings` | `AIAssistantSettings` | disabled | Configures the optional AI Assistant. |
+| `DesignToolbarSettings` | `DesignToolbarSettings` | horizontal, `BottomCenter` | Configures the design toolbar's canvas position and orientation. |
 | `EnableHtmlSanitizer` | `boolean` | `false` | Sanitizes HTML in custom templates. |
 
 ```cshtml
-@Html.EJS().FormBuilder("form-builder-control")
+@(Html.EJS().FormBuilder("form-builder-control")
     .Schema(ViewData["formSchema"])
     .AllowExport(true)
     .EnablePreview(true)
     .EnablePersistence(false)
     .EnableRtl(false)
     .Mode("Developer")
-    .Render()
+    .Render())
 ```
 
-The Templates tab is available in Developer mode. Use the toolbox and property panel to build the form, then inspect the JSON code view before exporting.
+The Templates tab is available in Developer mode. Use the toolbox and property panel to build the form, then inspect the JSON code view before exporting. Read [interactive-design-features.md](interactive-design-features.md) for the AI Assistant helper settings and prompt event, inline editing, wizard paging, design toolbar, and import examples.
+
+## Form Builder events
+
+The MVC helper exposes the field editing events as callback names. The AI Assistant prompt callback is configured with `.AiAssistantPromptRequest("handlerName")` when AI assistance is enabled:
+
+```cshtml
+@(Html.EJS().FormBuilder("form-builder-control")
+    .AiAssistantSettings(ai => ai.Enable(true))
+    .AiAssistantPromptRequest("onAIAssistantPromptRequest")
+    .Render())
+```
+
+The callback receives the prompt and a `source` of `build` or `preview`. Use the source to apply a schema with `setSchema` or preview values with `setPreviewFormData`. See the working example in [interactive-design-features.md](interactive-design-features.md).

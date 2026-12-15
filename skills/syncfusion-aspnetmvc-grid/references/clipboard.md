@@ -1,4 +1,4 @@
-﻿# Clipboard in ASP.NET MVC Grid
+# Clipboard in ASP.NET MVC Grid
 
 Copy selected rows or cells to the clipboard using keyboard shortcuts or programmatic API.
 
@@ -29,6 +29,7 @@ Basic setup to enable clipboard (requires AllowSelection):
 
 ```cshtml
 @Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .AllowSelection(true)
     .SelectionSettings(sel => sel.Type(Syncfusion.EJ2.Grids.SelectionType.Multiple))
     .Columns(col => {
         col.Field("OrderID").HeaderText("Order ID").Width("100").Add();

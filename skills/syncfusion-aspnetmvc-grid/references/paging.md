@@ -1,4 +1,4 @@
-﻿# Paging in ASP.NET MVC Grid
+# Paging in ASP.NET MVC Grid
 
 Display grid data in pages to manage large datasets efficiently.
 

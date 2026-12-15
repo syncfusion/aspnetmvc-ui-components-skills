@@ -1,4 +1,4 @@
-﻿# Adaptive UI in ASP.NET MVC Grid
+# Adaptive UI in ASP.NET MVC Grid
 
 Render the grid optimized for small screens using adaptive dialogs and vertical row rendering.
 
@@ -43,7 +43,7 @@ Render rows vertically (each field on a separate line) instead of horizontally:
 ```cshtml
 @Html.EJS().Grid("Grid")
     .EnableAdaptiveUI(true)
-    .RowRenderingMode(Syncfusion.EJ2.Grids.RowDirection.Vertical)
+    .RowRenderingMode(Syncfusion.EJ2.Grids.RowRenderingDirection.Vertical)
     .Columns(col => { /* ... */ })
     .Render()
 ```

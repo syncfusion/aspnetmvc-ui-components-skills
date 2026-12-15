@@ -11,6 +11,12 @@ metadata:
 
 The Syncfusion EJ2 ASP.NET MVC Grid is a powerful data presentation component that provides comprehensive data management capabilities. It enables developers to create interactive, feature-rich data grids with built-in support for editing, filtering, sorting, grouping, paging, exporting, and much more.
 
+## ⚠️ Security & Trust Boundary
+ 
+- The Grid skill does not perform any remote data access.
+- All external API interaction is handled by a separate DataManager skill outside this skill’s trust boundary.
+
+
 ## When to Use This Skill
 
 Use this skill when:
@@ -110,7 +116,6 @@ Use this skill when:
 - Text wrapping (AllowTextWrap)
 - Cell styling and customization
 - Cell events (QueryCellInfo)
-- DisableHtmlEncode property
 
 📄 **Read:** [references/frozen.md](references/frozen.md)
 - Freeze columns at grid edges
@@ -223,6 +228,15 @@ Use this skill when:
 - Custom toolbar items
 - Toolbar templates
 - Item customization and events
+
+📄 **Read:** [references/tool-panel.md](references/tool-panel.md)
+- Collapsible sidebar (`Columns`, `Filters`, `Edit`, `Custom` panels)
+- Column reordering and drag-and-drop grouping/aggregates
+- Bulk editing from the sidebar
+
+📄 **Read:** [references/status-bar.md](references/status-bar.md)
+- Built-in panels (`TotalRowCount`, `FilteredRowCount`, `TotalAndFilteredRowCount`, `SelectedRowCount`, `SelectedCellAggregates`)
+- Custom status bar panels and runtime access (`getStatusPanel`)
 
 📄 **Read:** [references/style-and-appearance.md](references/style-and-appearance.md)
 - Theme selection and application

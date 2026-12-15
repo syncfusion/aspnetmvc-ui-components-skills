@@ -92,6 +92,64 @@ function beforeExcelExport(args) {
 </script>
 ```
 
+### Excel Export Options
+
+Set these fields in the object passed to `excelExport`:
+
+- `includeHiddenColumn: true` exports columns that have `Visible(false)`.
+- `fileName: "new.xlsx"` sets the name of the downloaded file.
+
+```html
+<script>
+    function toolbarClick(args) {
+        if (args.item.text === 'Excel Export') {
+            var treegrid = document.getElementById('TreeGrid').ej2_instances[0];
+            treegrid.excelExport({ includeHiddenColumn: true, fileName: 'tasks.xlsx' });
+        }
+    }
+</script>
+```
+
+### Excel Theme
+
+By default, Excel export uses the Material theme. Set `theme` in the export properties to change the font and colour of the header, record and caption rows:
+
+```javascript
+var exportProperties = {
+    theme: {
+        header: { fontName: 'Segoe UI', fontColor: '#666666' },
+        record: { fontName: 'Segoe UI', fontColor: '#666666' },
+        caption: { fontName: 'Segoe UI', fontColor: '#666666' }
+    }
+};
+treegrid.excelExport(exportProperties);
+```
+
+### Excel Header and Footer
+
+Add rows above the grid with `header`, and below it with `footer`. Each row has `cells`. A cell can span columns with `colSpan`, and can hold a `value`, a `style`, or a `hyperlink`.
+
+```javascript
+var excelExportProperties = {
+    header: {
+        headerRows: 2,
+        rows: [
+            { cells: [{ colSpan: 4, value: 'Northwind Traders', style: { fontSize: 20, hAlign: 'Center', bold: true } }] },
+            { cells: [{ colSpan: 4, value: 'Suite 200, Morrisville, NC', style: { hAlign: 'Center' } }] }
+        ]
+    },
+    footer: {
+        footerRows: 1,
+        rows: [
+            { cells: [{ colSpan: 4, value: 'Thank you for your business!', style: { hAlign: 'Center', bold: true } }] }
+        ]
+    }
+};
+treegrid.excelExport(excelExportProperties);
+```
+
+The doc example sets `headerRows: 7` and `footerRows: 4`, but defines six header rows and two footer rows. Check how the row counts are used before you rely on them.
+
 ## Export to PDF
 
 ### Basic PDF Export
@@ -148,6 +206,72 @@ function beforePdfExport(args) {
     args.isCollapsedStateMaintained = true;
 }
 </script>
+```
+
+### PDF Export Options
+
+Set these fields in the object passed to `pdfExport`:
+
+- `includeHiddenColumn: true` exports columns that have `Visible(false)`.
+- `fileName` sets the name of the downloaded file.
+- `pageOrientation: 'Landscape'` changes the page from portrait (the default).
+- `theme` changes the fonts. The standard fonts are Helvetica (default), TimesRoman, Courier and Symbol.
+
+```javascript
+var pdfExportProperties = {
+    pageOrientation: 'Landscape',
+    includeHiddenColumn: true,
+    theme: {
+        header: { font: new ej.pdfexport.PdfStandardFont(ej.pdfexport.PdfFontFamily.TimesRoman, 11, PdfFontStyle.Bold) },
+        caption: { font: new ej.pdfexport.PdfStandardFont(ej.pdfexport.PdfFontFamily.TimesRoman, 9) },
+        record: { font: new ej.pdfexport.PdfStandardFont(ej.pdfexport.PdfFontFamily.TimesRoman, 10) }
+    }
+};
+treegrid.pdfExport(pdfExportProperties);
+```
+
+For a custom font, the doc uses `PdfTrueTypeFont`, which accepts the font in base64 format. The doc's full setup for custom fonts was not checked in this update.
+
+### PDF Cell Style
+
+Use the `PdfQueryCellInfo` event to change the style of a cell in the PDF. It runs for each cell in the export. Set `args.style` to change the cell. The example below colours the Duration cell by its value:
+
+```javascript
+function pdfQueryCellInfo(args) {
+    if (args.column.field === 'Duration') {
+        if (+args.value === 0 || args.value === '') {
+            args.style = { backgroundColor: '#336c12' };
+        } else if (args.value < 3) {
+            args.style = { backgroundColor: '#7b2b1d' };
+        }
+    }
+}
+```
+
+Register it with `.PdfQueryCellInfo("pdfQueryCellInfo")` on the Tree Grid.
+
+### PDF Header and Footer
+
+Add content to the `header` or `footer` property of the PDF export properties. Each item in `contents` has a `type`:
+
+| Type | Use |
+|------|-----|
+| `Text` | Text at a position (`value`, `position`, `style`) |
+| `Line` | Line between two points. `dashStyle` is `dash`, `dot`, `dashdot`, `dashdotdot` or `solid` |
+| `PageNumber` | Page number. `pageNumberType` is `LowerLatin`, `UpperLatin`, `LowerRoman`, `UpperRoman` or `Number` (doc value `Arabic`). `format` can be `'Page {$current} of {$total}'` |
+| `Image` | Base64 image at a position and size |
+
+```javascript
+var exportProperties = {
+    header: {
+        fromTop: 0,
+        height: 130,
+        contents: [
+            { type: 'Text', value: 'Task Details', position: { x: 0, y: 50 }, style: { textBrushColor: '#000000', fontSize: 13 } },
+            { type: 'Line', style: { penColor: '#000080', penSize: 2, dashStyle: 'Solid' }, points: { x1: 0, y1: 4, x2: 685, y2: 4 } }
+        ]
+    }
+};
 ```
 
 ## Export to CSV

@@ -21,10 +21,10 @@ Map a template to a widget with `Type` and set its template identifier with `Tem
     };
 }
 
-@Html.EJS().FormBuilder("form-builder-control")
+@(Html.EJS().FormBuilder("form-builder-control")
     .Schema(ViewData["formSchema"])
     .ToolboxItems(toolboxItems)
-    .Render()
+    .Render())
 
 <script id="customWidgetTemplate" type="text/x-template">
     <input class="e-input"

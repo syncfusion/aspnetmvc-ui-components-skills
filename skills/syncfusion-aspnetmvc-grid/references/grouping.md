@@ -1,4 +1,4 @@
-﻿# Grouping in ASP.NET MVC Grid
+# Grouping in ASP.NET MVC Grid
 
 Group records by one or more columns. Grouped rows are expandable/collapsible. Enable with `AllowGrouping(true)`.
 
@@ -134,5 +134,24 @@ function onActionBegin(args) {
     if (args.requestType === 'ungrouping') {
         console.log('Ungrouping:', args.columnName);
     }
+}
+```
+
+## Expand Group by Level
+
+Control which group levels are expanded initially using `DefaultExpanded` or `IsGroupOpenByDefault` on `GroupSettings`:
+
+```cshtml
+@* Expand level 1 (ShipCountry); keep level 2 (ShipCity) collapsed. Use -1 for all, 0 for none. *@
+.AllowGrouping()
+.GroupSettings(group => { group.Columns(new string[] { "ShipCountry", "ShipCity" }).DefaultExpanded(1); })
+```
+
+For granular control per group, use `IsGroupOpenByDefault("isGroupOpen")`:
+
+```javascript
+function isGroupOpen(args) {
+    // args provides field, key, and level
+    return args.level === 1 && args.key === 'Beverages';
 }
 ```

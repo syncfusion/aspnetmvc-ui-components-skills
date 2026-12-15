@@ -14,6 +14,9 @@ metadata:
 - [Getting Started](references/getting-started.md)
 - [Data Binding & Hierarchy](references/data-binding.md)
 - [Columns & Display](references/columns.md)
+- [Column Menu](references/column-menu.md)
+- [Column Chooser](references/column-chooser.md)
+- [Column Spanning](references/column-spanning.md)
 - [Column Reordering](references/column-reordering.md)
 - [Cell](references/cell.md)
 - [Row](references/row.md)
@@ -28,6 +31,7 @@ metadata:
 - [Paging](references/paging.md)
 - [Scrolling & Virtualization](references/scrolling.md)
 - [Virtualization Scroll](references/virtualization-Scroll.md)
+- [DOM Virtualization](references/dom-virtualization.md)
 - [Infinite Scroll](references/infinite-scroll.md)
 - [Frozen Rows and Columns](references/frozen-rows-and-columns.md)
 - [Excel & PDF Export](references/exports.md)
@@ -245,6 +249,13 @@ Choose the reference that matches your current need:
 - Row virtualization
 - Column virtualization
 - Performance optimization for 10,000+ rows
+
+### 📄 **DOM Virtualization**
+📖 **Read:** [references/dom-virtualization.md](references/dom-virtualization.md)
+- `EnableDomVirtualization` and `DomVirtualizationSettings`
+- Row buffer, row height and maximum rendered rows
+- Virtual scroll mode and request size
+- Troubleshooting blank rows and scroll issues
 - **Start here for:** Handling massive datasets efficiently
 
 ### 📄 **Infinite Scroll**
@@ -362,16 +373,37 @@ Choose the reference that matches your current need:
 - Large dataset optimization
 - **Start here for:** Optimizing updates with large datasets
 
-### 📄 **Advanced Features & Styling**
-📖 **Read:** [references/advanced-features.md](references/advanced-features.md)
-- Built-in themes (Material, Fluent, Bootstrap)
-- Custom CSS customization
-- CSS variables
-- Responsive styling
-- Print styling
-- Event handlers
-- RTL support
-- **Start here for:** Grid customization & branding
+### 📄 **Column Menu**
+📖 **Read:** [references/column-menu.md](references/column-menu.md)
+- Enable the column menu
+- Default menu items (sort, auto-fit, filter)
+- Custom menu items and `ColumnMenuClick`
+- Customize items per column with `ColumnMenuOpen`
+- **Start here for:** Column header actions
+
+### 📄 **Column Chooser**
+📖 **Read:** [references/column-chooser.md](references/column-chooser.md)
+- Show or hide columns from the toolbar
+- `ColumnChooserSettings` templates
+- **Start here for:** Letting users pick visible columns
+
+### 📄 **Column Spanning**
+📖 **Read:** [references/column-spanning.md](references/column-spanning.md)
+- Enable `EnableColumnSpan`
+- Turn spanning off per column
+- **Start here for:** Merging repeated values across columns
+
+### 📄 **Hierarchy Checkbox Selection**
+📖 **Read:** [references/hierarchy-checkbox.md](references/hierarchy-checkbox.md)
+- `ShowCheckbox` columns
+- `HierarchyCheckboxMode`: Self, Hierarchy, FilteredHierarchy
+- Read and set checked rows
+- Checkbox change event
+- **Start here for:** Selecting a branch of the tree with checkboxes
+
+### 📄 **Styling & Appearance**
+- Reference file not yet written. Styling content is pending doc verification.
+- **Start here for:** Grid customization & branding (pending)
 
 ### 📄 **Performance Optimization**
 📖 **Read:** [references/performance-features.md](references/performance-features.md)
@@ -525,4 +557,4 @@ For a complete property listing, see [API Properties](references/properties.md).
 
 ---
 
-**Master Reference**: All 12 comprehensive guides are organized by feature. Choose the topic matching your current task.
+**Master Reference**: The reference guides are organized by feature. Choose the topic matching your current task.

@@ -287,6 +287,50 @@ function DeleteRow(id) {
 }
 ```
 
+## Foreign Key Columns
+
+Tree Grid has no built-in foreign key data source, because its binding is based on hierarchy. Show the foreign key text in two places:
+
+- **Display**: use `QueryCellInfo` to replace the ID with the name.
+- **Edit**: use `EditType("dropdownedit")` with a DropDownList data source.
+
+```csharp
+@{
+    var dropDownList = new Syncfusion.EJ2.DropDowns.DropDownList()
+    {
+        DataSource = ViewBag.DropData,
+        Query = "new ej.data.Query()",
+        Fields = new Syncfusion.EJ2.DropDowns.DropDownListFieldSettings() { Value = "EmployeeID", Text = "EmployeeName" }
+    };
+}
+
+@(Html.EJS().TreeGrid("TreeGrid")
+    .DataSource((IEnumerable<object>)ViewBag.datasource)
+    .Columns(col =>
+    {
+        col.Field("EmpID").HeaderText("Emp ID").Width(90).Add();
+        col.Field("Name").HeaderText("Employee Name").Width(180).Add();
+        col.Field("EmployeeID").HeaderText("EmployeeID").Width(80)
+           .EditType("dropdownedit").Edit(new { @params = dropDownList }).Add();
+    })
+    .ChildMapping("Children").TreeColumnIndex(1)
+    .QueryCellInfo("queryCellInfo")
+    .Render())
+
+<script>
+    var jsonData = @Html.Raw(Json.Encode(ViewBag.DropData));
+    function queryCellInfo(args) {
+        if (args.column.field === "EmployeeID") {
+            for (var i = 0; i < jsonData.length; i++) {
+                if (args.data[args.column.field] === jsonData[i]["EmployeeID"]) {
+                    args.cell.innerText = jsonData[i]["EmployeeName"];
+                }
+            }
+        }
+    }
+</script>
+```
+
 ## Advanced Formatting
 
 ### Conditional Formatting

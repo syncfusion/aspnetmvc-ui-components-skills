@@ -1,6 +1,6 @@
 ---
 name: syncfusion-aspnetmvc-form-renderer
-description: Comprehensive guide to implementing, configuring, and customizing Syncfusion ASP.NET MVC Form Renderer forms from JSON schemas. Use when building or troubleshooting ASP.NET MVC forms, defining C# schema models, choosing supported field widgets, laying out panels and form sections, binding dropdown and checkbox options, configuring grid data sources, applying validation and conditional rules, using expressions, handling submit/change/button events, or implementing grouped actions. Check the component support matrix before applying conditional rules.
+description: Comprehensive guide to implementing, configuring, and customizing Syncfusion ASP.NET MVC Form Renderer forms from JSON schemas. Use when building or troubleshooting ASP.NET MVC forms, defining schemas, choosing supported field widgets, rendering wizard pages, matrix questions, or repeatable dynamic panels, laying out panels and form sections, binding dropdown and checkbox options, configuring grid data sources, applying validation and conditional rules, using expressions, handling submit/change/button events, or implementing grouped actions. Check the component support matrix before applying conditional rules.
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -16,6 +16,7 @@ Use this skill when the user needs to:
 
 - create an ASP.NET MVC app and install the Syncfusion MVC NuGet package
 - define a form with `properties`, `layout`, and `settings`
+- render wizard pages, matrix questions, and repeatable dynamic panel groups
 - add required, pattern, minLength, maxLength, or custom validation rules
 - show or hide fields based on previous answers
 - build dependent dropdowns or cascaded option lists
@@ -94,8 +95,16 @@ Read [references/form-schema.md](references/form-schema.md)
 - root object structure: `version`, `properties`, `layout`, `settings`
 - all supported field widgets, their data types, and the UI interactions they provide
 - per-field presentation options and choosing widgets to match customer preferences
-- layout examples for panels, tables, tabs, and cards, including how container children reference fields
+- layout examples for panels, tables, tabs, cards, wizard pages, and dynamic panels
 - field IDs, names, labels, types, and common metadata
+
+### Pages, Matrix, and Dynamic Panel
+Read [references/pages-matrix-dynamic-panel.md](references/pages-matrix-dynamic-panel.md)
+
+- MVC schema binding with a complete schema object
+- wizard page layout nodes and `settings.formType`
+- matrix row/column definitions and field references
+- dynamic panel property and nested child-field relationships
 
 ### Validation
 Read [references/validations.md](references/validations.md)
@@ -163,7 +172,7 @@ Read [references/form-actions.md](references/form-actions.md) and [references/te
 ## Common patterns
 
 - Keep `name` values stable because they are used as payload keys and references in expressions.
-- Use `layout` objects to organize fields in panels, tables, tabs, or cards.
+- Use `layout` objects to organize fields in panels, tables, tabs, cards, wizard pages, or dynamic panels.
 - When a control depends on another field, prefer `choiceBasedField` for cascading dropdown lists and `minMaxRange` for dynamic min/max limits.
 - Store validation and conditional logic next to the field they affect so the schema remains easy to reason about.
 - Prefer `buttonType: 'submit'` for final validation and `buttonType: 'button'` when custom action logic is required.
@@ -175,6 +184,8 @@ When building or fixing a Form Renderer schema, confirm:
 - every field has a unique `name` and `id`
 - `layout` references valid `propertyId` values
 - supported widgets match the field types
+- page children, matrix fields, and dynamic panel children follow the documented schema patterns
+- wizard schemas preserve `settings.formType: "wizard"`
 - conditional fields use valid `field` references and operators
 - dynamic expressions reference existing field names with `{name}` syntax
 - custom validation assigns `valid = true` or a string error message

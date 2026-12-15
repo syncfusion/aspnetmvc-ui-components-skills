@@ -14,9 +14,9 @@ Set `EnablePreview(false)`:
 @using Syncfusion.EJ2
 @using Syncfusion.EJ2.FormBuilder
 
-@Html.EJS().FormBuilder("form-builder-control")
+@(Html.EJS().FormBuilder("form-builder-control")
     .EnablePreview(false)
-    .Render()
+    .Render())
 ```
 
 The default value is `true`.

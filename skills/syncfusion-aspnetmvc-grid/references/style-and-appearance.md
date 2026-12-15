@@ -1,4 +1,4 @@
-﻿# Styling and Appearance in Data Grid
+# Styling and Appearance in Data Grid
 
 The Syncfusion Data Grid provides flexible styling and appearance customization options to align with your application's design requirements. You can choose from a wide range of built-in themes, customize visual elements using CSS, and create consistent experiences through theme-based styling.
 
@@ -274,6 +274,20 @@ Create a custom stylesheet to override theme variables:
   --color-sf-on-secondary-container: #33691e;
 }
 ```
+
+### Customize the Grid Root Element and Rows
+
+The `.e-grid` class targets the root element. Override fonts, row, alternate row, selected row, and hover colors with CSS:
+
+```css
+.e-grid { font-family: cursive; }
+.e-grid .e-row:hover .e-rowcell { background-color: rgb(204, 229, 255) !important; }
+.e-grid .e-rowcell.e-selectionbackground { background-color: rgb(230, 230, 250); }
+.e-grid .e-row.e-altrow { background-color: rgb(150, 212, 212); }
+.e-grid .e-row { background-color: rgb(180, 180, 180); }
+```
+
+Override the header background with `.e-grid .e-headercell { background-color: #333; color: #fff; }`. Use the [Syncfusion Theme Studio](https://ej2.syncfusion.com/themestudio/?theme=material) to generate a custom theme CSS file.
 
 ---
 

@@ -1,4 +1,4 @@
-﻿# Columns in ASP.NET MVC Grid
+# Columns in ASP.NET MVC Grid
 
 Columns define the data fields rendered in the grid. Configure via the `Columns` builder. The `Field` property maps to a data source property name.
 
@@ -60,7 +60,6 @@ Use this reference when you need to:
 | `AllowGrouping` | bool | Enable/disable grouping; default true |
 | `Visible` | bool | Show/hide column |
 | `DisplayAsCheckBox` | bool | Render boolean as checkbox |
-| `DisableHtmlEncode` | bool | Render HTML markup in cells |
 | `ClipMode` | enum | `Clip`, `EllipsisWithTooltip`, `Ellipsis` |
 | `IsIdentity` | bool | Auto-increment; treated as read-only in edit |
 | `DefaultValue` | string | Default value when adding new row |
@@ -139,6 +138,44 @@ Allow users to show/hide columns via a dialog. Enable with `ShowColumnChooser(tr
 ```
 
 Hide a column from the chooser dialog: `col.ShowInColumnChooser(false)`.
+
+#### Column Chooser Modes
+
+The Grid supports two column chooser modes that control how visibility changes are applied:
+
+**Mode 1: Default Mode**
+Changes apply only after clicking the "OK" button in the column chooser dialog:
+
+```cshtml
+@Html.EJS().Grid("Grid")
+    .Toolbar(new List<string> { "ColumnChooser" })
+    .ShowColumnChooser(true)
+    .ColumnChooserSettings(columnChooser => { columnChooser.Mode("Default"); })
+    .Columns(col => { /* columns */ })
+    .Render()
+```
+
+**Mode 2: Immediate Mode**
+Column visibility changes apply automatically when checked/unchecked without clicking OK:
+```cshtml
+@Html.EJS().Grid("Grid")
+    .Toolbar(new List<string> { "ColumnChooser" })
+    .ShowColumnChooser(true)
+    .ColumnChooserSettings(columnChooser => { columnChooser.Mode(Syncfusion.EJ2.Grids.ColumnChooserMode.Immediate).ImmediateModeDelay(500); })
+    .Columns(col => { /* columns */ })
+    .Render()
+```
+
+
+#### Hide Specific Column from Chooser
+
+Prevent certain columns from appearing in the column chooser:
+```cshtml
+    Columns(col => {
+        col.Field("OrderID").HeaderText("Order ID").ShowInColumnChooser(false).IsPrimaryKey(true).Width("100").Add();
+        col.Field("CustomerID").HeaderText("Customer").Width("150").Add();
+    })
+```
 
 ## Column Menu
 

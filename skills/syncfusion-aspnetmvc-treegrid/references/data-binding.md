@@ -210,6 +210,32 @@ public class TasksController : ControllerBase
 }
 ```
 
+### Load Child Records on Demand
+
+With remote data, parent rows start collapsed. Child rows load from the server when the user expands a parent.
+
+- `HasChildMapping`: names the field that tells the grid a row has children, so it can show the expand icon.
+- `EnableVirtualization(true)`: renders only the rows in view. Use it with large remote sets.
+- `LoadChildOnDemand(true)`: loads child records during the first render and shows parents expanded.
+- `ExpandStateMapping`: names the field that stores the expanded state of each row.
+
+```csharp
+@Html.EJS().TreeGrid("TreeGrid")
+    .DataSource(dataManager => { dataManager.Url("/Home/UrlDatasource").Adaptor("UrlAdaptor"); })
+    .PageSettings(page => page.PageSize(30))
+    .EnableVirtualization(true)
+    .LoadChildOnDemand(true)
+    .HasChildMapping("isParent")
+    .IdMapping("TaskID")
+    .ParentIdMapping("ParentValue")
+    .ExpandStateMapping("IsExpanded")
+    .TreeColumnIndex(1)
+    .Height(400)
+    .Render()
+```
+
+The doc notes that remote data binding is not supported for hierarchy data. Use `HasChildMapping` with the flat ID and parent ID fields.
+
 ## DataManager Integration
 
 ### Using Syncfusion DataManager

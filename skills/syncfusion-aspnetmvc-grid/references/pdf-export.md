@@ -1,4 +1,4 @@
-﻿# PDF Export in ASP.NET MVC Grid
+# PDF Export in ASP.NET MVC Grid
 
 Export grid data to PDF format. Enable with `AllowPdfExport(true)` and trigger via toolbar or programmatically.
 
@@ -173,11 +173,40 @@ grid.pdfExport({ isRepeatHeader: true });
 
 ## Export Multiple Grids to Single PDF
 
+Specify the grid IDs in `ExportGrids` and configure `multipleExport` in `PdfExportProperties` (`type: 'AppendToPage'` with `blankSpace`, or `type: 'NewPage'`):
+
+```cshtml
+@{
+    string[] exportGrids = { "FirstGrid", "SecondGrid" };
+}
+@Html.EJS().Grid("FirstGrid").DataSource((IEnumerable<object>)ViewBag.FirstGridData)
+    .AllowPdfExport(true).ExportGrids(exportGrids)
+    .Toolbar(new List<string> { "PdfExport" }).ToolbarClick("toolbarClick")
+    .Columns(col => { /* ... */ }).Render()
+```
+
 ```javascript
-var grid1 = document.getElementById('Grid1').ej2_instances[0];
-var pdfDoc = grid1.pdfExport({}, true); // isBlob = true, returns promise
-pdfDoc.then(function(pdfData) {
-    var grid2 = document.getElementById('Grid2').ej2_instances[0];
-    grid2.pdfExport({}, false, pdfData); // append to existing PDF
-});
+function toolbarClick(args) {
+    var firstGrid = document.getElementById('FirstGrid').ej2_instances[0];
+    if (args.item.id === 'FirstGrid_pdfexport') {
+        var props = { multipleExport: { type: 'AppendToPage', blankSpace: 10 } }; // or type: 'NewPage'
+        firstGrid.pdfExport(props, true);
+    }
+}
+```
+
+## Show Spinner While Exporting
+
+```javascript
+function toolbarClick(args) {
+    var grid = document.getElementById('Grid').ej2_instances[0];
+    if (args.item.id === 'Grid_pdfexport') {
+        grid.showSpinner();
+        grid.pdfExport();
+    }
+}
+function pdfExportComplete() {
+    var grid = document.getElementById('Grid').ej2_instances[0];
+    grid.hideSpinner();
+}
 ```

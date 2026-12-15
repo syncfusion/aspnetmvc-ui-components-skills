@@ -84,6 +84,7 @@ A comprehensive skill for implementing the Syncfusion EJ2 Ribbon control in ASP.
 📄 **Read:** [references/layouts-resizing.md](references/layouts-resizing.md)
 - Classic layout — item sizes (Large/Medium/Small), orientation (Row/Column)
 - Simplified layout — single-row mode, group overflow popup
+- Overflow priority for items (`OverflowPriority`, `RibbonOverflowPriority` values, overflow/restore order, group `Priority` difference)
 - Minimized state (`IsMinimized`)
 - Show/hide layout switcher (`HideLayoutSwitcher`)
 - Resize behavior and `AllowedSizes` / `ActiveSize`

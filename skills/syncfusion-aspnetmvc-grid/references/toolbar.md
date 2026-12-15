@@ -1,4 +1,4 @@
-﻿# Toolbar in ASP.NET MVC Grid
+# Toolbar in ASP.NET MVC Grid
 
 Configure built-in and custom toolbar items for CRUD, export, search, and other actions.
 
@@ -137,6 +137,17 @@ Search programmatically:
 ```javascript
 grid.search('VINET');   // search for a term
 grid.searchSettings.key = 'VINET'; // via property
+```
+
+## Add Toolbar at the Bottom of Grid
+
+Move `.e-toolbar` to the bottom of the Grid in the `Created` event:
+
+```javascript
+function created() {
+    var grid = document.getElementById('Grid').ej2_instances[0];
+    grid.element.appendChild(grid.element.querySelector('.e-toolbar'));
+}
 ```
 
 ## Toolbar with Edit Options (Full CRUD)

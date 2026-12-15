@@ -1,4 +1,4 @@
-﻿# Scrolling in ASP.NET MVC Grid
+# Scrolling in ASP.NET MVC Grid
 
 Configure horizontal/vertical scrolling, virtual scrolling, and infinite scrolling for large datasets.
 
@@ -98,9 +98,58 @@ grid.getContent().firstElementChild.scrollTop = 500;  // scroll vertically by px
 grid.getContent().firstElementChild.scrollLeft = 200; // scroll horizontally
 ```
 
+## Infinite Scrolling
+
+Load data on demand as the user scrolls. `Height` is mandatory:
+
+```cshtml
+@Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .EnableInfiniteScrolling().Height("300")
+    .PageSettings(page => page.PageSize(50))
+    .InfiniteScrollSettings(s => s.InitialBlocks(3).EnableCache(true).MaxBlocks(3))
+    .Columns(col => { /* ... */ })
+    .Render()
+```
+
+`InfiniteScrollSettings`: `InitialBlocks` (default 3), `EnableCache`, `MaxBlocks` (default 3).
+
+### Infinite Row Count (Unknown Record Count)
+
+When the server does not return a total record count, set `EnableCountLessMode(true)`. The grid keeps requesting blocks until no more records are returned:
+
+```cshtml
+@Html.EJS().Grid("Grid")
+    .DataSource(dm => dm.Url("https://services.syncfusion.com/js/production/api/UrlDataSource").Adaptor("UrlAdaptor"))
+    .EnableInfiniteScrolling().Height("300")
+    .PageSettings(page => page.PageSize(50))
+    .InfiniteScrollSettings(s => s.EnableCountLessMode(true))
+    .Columns(col => { /* ... */ })
+    .Render()
+```
+
+> Not compatible with batch/normal editing, row/column spanning, row template, row virtual scrolling, AutoFill, or paging. `selectRow`/`selectRows` are not supported. Cache mode does not persist cell selection or allow collapsing groups.
+
 ## Sticky Header
 
-The header remains visible when scrolling vertically — this is the default when `Height` is set.
+Keep column headers fixed while scrolling the Grid's parent container by setting `EnableStickyHeader(true)`:
+
+```cshtml
+@Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .EnableStickyHeader(true)
+    .Columns(col => { /* ... */ })
+    .Render()
+```
+
+## Hide Empty Scrollbar Placeholder
+
+Hide the empty scrollbar placeholder when content does not overflow using `hideScroll()` in `DataBound`:
+
+```javascript
+function dataBound() {
+    var grid = document.getElementById('Grid').ej2_instances[0];
+    grid.hideScroll();
+}
+```
 
 ## Scroll Events
 

@@ -1,4 +1,4 @@
-﻿# Cell in ASP.NET MVC Grid
+# Cell in ASP.NET MVC Grid
 
 Customize the appearance and behavior of individual grid cells.
 
@@ -12,7 +12,6 @@ Use this reference when you need to:
 - Add custom CSS classes to specific columns
 
 ## Table of Contents
-- [Display HTML Content](#display-html-content)
 - [AutoWrap Cell Content](#autowrap-cell-content)
 - [Clip Mode](#clip-mode)
 - [Customize Cell Styles](#customize-cell-styles)
@@ -20,24 +19,6 @@ Use this reference when you need to:
 - [Key Cell Properties on Columns](#key-cell-properties-on-columns)
 - [Events](#events)
 
-## Display HTML Content
-
-By default, HTML tags are encoded (displayed as text) to prevent XSS. Set `DisableHtmlEncode(false)` on a column to render HTML markup:
-
-```cshtml
-col.Field("Description").HeaderText("Description").DisableHtmlEncode(false).Width("200").Add();
-```
-
-To toggle at runtime:
-```javascript
-function toggleHtml(enable) {
-    var grid = document.getElementById("Grid").ej2_instances[0];
-    grid.getColumns()[1].disableHtmlEncode = !enable;
-    grid.refreshColumns();
-}
-```
-
-> Set `EnableHtmlSanitizer(true)` on the grid to sanitize content even when HTML encoding is disabled.
 
 ## AutoWrap Cell Content
 
@@ -188,12 +169,13 @@ function beforeRender(args) {
 
 | Property | Description |
 |----------|-------------|
-| `DisableHtmlEncode(bool)` | Render or encode HTML in cell content |
 | `CustomAttributes(object)` | Apply CSS class or inline styles |
 | `ClipMode(ClipMode)` | Control text overflow behavior |
+| `DisableHtmlEncode(bool)` | Render HTML tags in header/cell content when `false` (use with `EnableHtmlSanitizer(true)`) |
 | `AllowTextWrap(bool)` | Enable text wrapping (grid-level) |
 | `WrapMode` | `Both` / `Header` / `Content` |
-| `EnableHtmlSanitizer(bool)` | Sanitize HTML even when encoding is off (grid-level) |
+| `AllowTextSelection(bool)` | Enable/disable browser text selection in cells (grid-level; default `true`) |
+| `GridLines` | `Default`, `Both`, `Horizontal`, `Vertical`, `None` (grid-level) |
 
 ## Events
 
@@ -202,3 +184,44 @@ function beforeRender(args) {
 | `QueryCellInfo` | Fired for each content cell when rendered |
 | `HeaderCellInfo` | Fired for each header cell when rendered |
 | `DataBound` | Fired after grid data is bound |
+
+## Formula Cells
+
+Enable spreadsheet-like calculations on a column by setting `AllowFormula(true)` and providing `=`-prefixed formula strings in the data source (e.g., `=REF(COLUMN("Price"),ROW(1))*REF(COLUMN("Quantity"),ROW(1))`, `=SUM(B2:B10)`, `=AVERAGE(C2:C10)`):
+
+```cshtml
+@Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource).EnableAutoFill(true)
+    .SelectionSettings(selection => selection.Mode(Syncfusion.EJ2.Grids.SelectionMode.Cell).CellSelectionMode(Syncfusion.EJ2.Grids.CellSelectionMode.Box).Type(Syncfusion.EJ2.Grids.SelectionType.Multiple))
+    .EditSettings(edit => edit.AllowEditing(true).Mode(Syncfusion.EJ2.Grids.EditMode.Cell))
+    .Columns(col =>
+    {
+        col.Field("Id").HeaderText("ID").IsPrimaryKey(true).Width("100").Add();
+        col.Field("Price").HeaderText("Price").EditType("numericedit").Format("C2").Width("140").Add();
+        col.Field("Quantity").HeaderText("Quantity").Width("120").Add();
+        col.Field("GrossAmount").HeaderText("Gross Amount").AllowFormula(true).Format("C2").Width("150").Add();
+    }).Render()
+```
+
+`formulaSettings` options:
+- `allowBuiltInFunctions`: `true` (default) to enable `SUM`, `PRODUCT`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `IF`, `CONCAT`, `LEN`, etc.
+- `calculationMode`: `Automatic` (recalculates on dependent change) or `Manual` (call `refreshFormulas()` after updates).
+- `customFunctions`: Register custom formula functions.
+
+## Highlight Changes (Flash Cells)
+
+Flash cells briefly when their values change via `setCellValue`, `setRowData`, or edit saves by setting `EnableHighlightOnDataChange(true)` (requires a primary key column):
+
+```cshtml
+@Html.EJS().Grid("Grid").DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .EnableHighlightOnDataChange(true)
+    .HighlightSettings(h => { h.Color("#ffb347").FlashDuration(500).FadeDuration(1000); })
+    .Columns(col =>
+    {
+        col.Field("Symbol").HeaderText("Symbol").IsPrimaryKey(true).Width("110").Add();
+        col.Field("Price").HeaderText("Price").Format("C2").Width("120").Add();
+    }).Render()
+```
+
+- Set `AllowHighlightOnDataChange` / `EnableHighlightOnDataChange(false)` on a column to skip flashing for that column.
+- Flash cells programmatically without a data change: `grid.flashCells({ rowNodes: [0, 2], columns: ['Price'] })` (omit options to flash all rows/columns).
+- Customize via CSS variables `--e-grid-change-highlight-color`, `--e-grid-highlight-flash-duration`, `--e-grid-highlight-fade-duration`, and classes `.e-grid-cell-changed` / `.e-grid-row-changed`.

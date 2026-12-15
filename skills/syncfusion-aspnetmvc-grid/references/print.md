@@ -16,7 +16,6 @@ Use this reference when you need to:
 - [Enable Print via Toolbar](#enable-print-via-toolbar)
 - [Print via External Button](#print-via-external-button)
 - [Print Mode](#print-mode)
-- [Print Only Selected Records](#print-only-selected-records)
 - [Print Hierarchy Grid](#print-hierarchy-grid)
 - [Print Events](#print-events)
 
@@ -74,35 +73,6 @@ By default, all pages are printed. To print only the currently visible page:
 | `AllPages` (default) | Prints all pages of data |
 | `CurrentPage` | Prints only the currently visible page |
 
-## Print Only Selected Records
-
-Use the `BeforePrint` event to replace grid rows with only selected rows:
-
-```javascript
-function beforePrint(args) {
-    var grid = document.getElementById("Grid").ej2_instances[0];
-    var rows = grid.getSelectedRows();
-    if (rows.length > 0) {
-        // Replace all rows in the print element with only selected rows
-        var tbody = args.element.querySelector('tbody');
-        if (tbody) {
-            tbody.innerHTML = '';
-            rows.forEach(function(row) {
-                tbody.appendChild(row.cloneNode(true));
-            });
-        }
-    }
-}
-```
-
-```cshtml
-@Html.EJS().Grid("Grid")
-    .BeforePrint("beforePrint")
-    .SelectionSettings(sel => sel.Type(Syncfusion.EJ2.Grids.SelectionType.Multiple))
-    .Toolbar(new List<string> { "Print" })
-    .Columns(col => { /* ... */ })
-    .Render()
-```
 
 ## Print Hierarchy Grid
 

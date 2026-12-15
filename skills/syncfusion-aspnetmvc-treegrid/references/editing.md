@@ -138,11 +138,25 @@ Edit multiple rows and save all at once:
 - Orange row: Modified
 - Red row: Deleted (marked for deletion)
 
+### Save Batch Changes
+
+Batch mode keeps every change in the grid until you save. Double-click a cell to edit it. Then save all added, changed and deleted rows in one request:
+
+- Click the toolbar **Update** button, or
+- Call `batchSave` from script.
+
+```javascript
+var treegrid = document.getElementById('TreeGrid').ej2_instances[0];
+treegrid.batchSave();
+```
+
+Set `NewRowPosition` to `RowPosition.Below` to place new rows at the bottom of the list.
+
 ## Dialog Editing
 
 ### Dialog Edit Mode
 
-Edit records in a popup dialog:
+Edit records in a popup dialog. Select a row, then start editing. The dialog shows the row values, and the save action writes them to the data source:
 
 ```html
 @Html.EJS().TreeGrid("TreeGrid")

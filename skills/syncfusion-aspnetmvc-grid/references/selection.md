@@ -1,4 +1,4 @@
-﻿# Selection in ASP.NET MVC Grid
+# Selection in ASP.NET MVC Grid
 
 Select rows, cells, or columns. Configure selection mode, type, and behavior via `SelectionSettings`.
 
@@ -84,7 +84,8 @@ Cell selection modes: `Flow` (default), `Box`, `BoxWithBorder`
 ## Column Selection
 
 ```cshtml
-.SelectionSettings(sel => sel.Mode(Syncfusion.EJ2.Grids.SelectionMode.Column))
+.AllowSelection(true)
+.SelectionSettings(sel => sel.AllowColumnSelection(true).Mode(Syncfusion.EJ2.Grids.SelectionMode.Both).Type(Syncfusion.EJ2.Grids.SelectionType.Multiple))
 ```
 
 > Column selection requires `AllowSelection(true)`.
@@ -121,7 +122,22 @@ grid.selectRows([0, 2, 4]);                 // select multiple rows
 grid.selectCell({ rowIndex: 1, cellIndex: 2 }); // select a cell
 grid.selectCells([{ rowIndex: 0, cellIndex: 1 }, { rowIndex: 1, cellIndex: 2 }]);
 grid.clearSelection();                       // deselect all
+grid.clearRowSelection();                    // deselect rows only
+grid.clearCellSelection();                   // deselect cells only
+grid.clearColumnSelection();                 // deselect columns only
 ```
+
+## Prevent Deselection (Toggle Selection)
+
+`SelectionSettings.EnableToggle` controls whether clicking a selected row/cell/column deselects it. Set it to `false` to keep the item selected on click:
+
+```cshtml
+.SelectionSettings(sel => sel.EnableToggle(false))
+```
+
+Change at runtime: `grid.selectionSettings.enableToggle = false;`
+
+> With multi-selection, the first click on a selected row (without Ctrl) clears the multi-selection; the second click deselects it. When `CheckboxOnly` is `true`, rows/cells cannot be selected or deselected by clicking them.
 
 ## Selection Events
 

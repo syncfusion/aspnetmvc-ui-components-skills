@@ -19,8 +19,7 @@ Use this reference when you need to:
 - [DataTable Binding](#datatable-binding)
 - [Refresh DataSource Dynamically](#refresh-datasource-dynamically)
 - [Immutable Mode](#immutable-mode)
-- [ExpandoObject / DynamicObject Binding](#expandoobject--dynamicobject-binding)
-- [Sending Custom Headers to Server](#sending-custom-headers-to-server)
+- [ExpandoObject / DynamicObject Binding](#sending-custom-headers-to-server)
 - [Prevent Local Time Zone Conversion for Date Columns](#prevent-local-time-zone-conversion-for-date-columns)
 - [Binding via AJAX/Fetch](#binding-via-ajaxfetch)
 
@@ -120,15 +119,6 @@ row.OrderID = 10248;
 row.CustomerID = "VINET";
 data.Add(row);
 ViewBag.DataSource = data;
-```
-
-## Sending Custom Headers to Server
-
-Use a custom adaptor:
-```javascript
-ej.data.DataManager.prototype.onSuccess = function(data, request) {
-    request.httpRequest.setRequestHeader("Authorization", "send_token");
-};
 ```
 
 ## Prevent Local Time Zone Conversion for Date Columns

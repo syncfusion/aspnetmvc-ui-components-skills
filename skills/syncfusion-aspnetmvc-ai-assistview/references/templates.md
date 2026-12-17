@@ -72,7 +72,7 @@ Use `PromptItemTemplate` to fully customize the display of each user prompt bubb
         new {
             prompt = "What is AI?",
             response = "<div>AI stands for Artificial Intelligence, enabling machines to mimic human intelligence.</div>",
-            suggestionData = new List<string>()
+            suggestions = new List<string>()
         }
     };
     var promptsJson = Html.Raw(JsonConvert.SerializeObject(promptsData));
@@ -144,7 +144,7 @@ Use `ResponseItemTemplate` to customize the display of each AI response bubble. 
         new {
             prompt = "What is AI?",
             response = "<div>AI stands for Artificial Intelligence, enabling machines to mimic human intelligence.</div>",
-            suggestionData = new List<string>()
+            suggestions = new List<string>()
         }
     };
     var promptsJson = Html.Raw(JsonConvert.SerializeObject(promptsData));
@@ -213,7 +213,7 @@ Use `ResponseAnimationTemplate` to display a custom loading indicator while the 
 @{
     var promptsData = new[]
     {
-        new { prompt = "What is AI?", response = "<div> AI stands for Artificial Intelligence, enabling machines to mimic human intelligence for tasks such as learning, problem - solving, and decision - making.</ div >", suggestionData = new List<string> { } }
+        new { prompt = "What is AI?", response = "<div> AI stands for Artificial Intelligence, enabling machines to mimic human intelligence for tasks such as learning, problem - solving, and decision - making.</ div >", suggestions = new List<string> { } }
     };
     var promptsJson = @Html.Raw(JsonConvert.SerializeObject(promptsData));
 }
@@ -343,9 +343,10 @@ Use `PromptSuggestionItemTemplate` to customize the appearance of suggestion chi
 @using Syncfusion.EJ2.InteractiveChat
 
 @{
-    var defaultSuggestions = new string[] {
-        "Best practices for clean, maintainable code?",
-        "How to optimize code editor for speed?"
+    var defaultSuggestions = new List<StarterPrompt>
+    {
+        new StarterPrompt { Label = "Best practices", Prompt = "Best practices for clean, maintainable code?" },
+        new StarterPrompt { Label = "Optimize editor", Prompt = "How to optimize code editor for speed?" }
     };
 }
 
@@ -412,16 +413,17 @@ Use `FooterTemplate` to replace the default footer (textarea + send button) with
 @using Newtonsoft.Json
 
 @{
-    var suggestions = new string[] {
-        "How do I prioritize my tasks?",
-        "How can I improve my time management skills?"
+    var suggestions = new List<StarterPrompt>
+    {
+        new StarterPrompt { Label = "Prioritize tasks", Prompt = "How do I prioritize my tasks?" },
+        new StarterPrompt { Label = "Time management", Prompt = "How can I improve my time management skills?" }
     };
     var prompts = new[]
     {
         new { prompt = "How do I prioritize my tasks?",
-              response = "Prioritize tasks by urgency and impact: tackle high-impact tasks first.", suggestionData = new List<string>() },
+              response = "Prioritize tasks by urgency and impact: tackle high-impact tasks first.", suggestions = new List<string>() },
         new { prompt = "How can I improve my time management skills?",
-              response = "Set clear goals, use a planner, prioritize tasks, and minimize distractions.", suggestionData = new List<string>() }
+              response = "Set clear goals, use a planner, prioritize tasks, and minimize distractions.", suggestions = new List<string>() }
     };
     var promptsJson = Html.Raw(JsonConvert.SerializeObject(prompts));
 }

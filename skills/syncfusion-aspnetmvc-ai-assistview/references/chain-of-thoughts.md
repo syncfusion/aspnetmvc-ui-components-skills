@@ -1,539 +1,155 @@
-# Chain of Thoughts (Thinking) — Syncfusion ASP.NET MVC AI AssistView
+# Chain of Thought and Reasoning — Syncfusion ASP.NET MVC AI AssistView
 
 ## Table of Contents
-- [Types of Response Blocks](#types-of-response-blocks)
-- [Configure the Thinking Block](#configure-the-thinking-block)
-  - [Thinking Block Properties](#thinking-block-properties)
-- [Adding Stages](#adding-stages)
-  - [Stage Properties](#stage-properties)
-  - [Adding Stage Status](#adding-stage-status)
-  - [Adding Context Items](#adding-context-items)
-- [Configure editableContextClicked Event](#configure-editablecontextclicked-event)
-- [Configure Thinking Block Template](#configure-thinking-block-template)
-- [Configure Item Template](#configure-item-template)
+- [Reasoning Overview](#reasoning-overview)
+- [Enable Reasoning in the View](#enable-reasoning-in-the-view)
+  - [Reasoning Properties](#reasoning-properties)
+- [Show a Reasoning Summary with a Response](#show-a-reasoning-summary-with-a-response)
+  - [Reasoning Details in addPromptResponse](#reasoning-details-in-addpromptresponse)
+  - [ReasoningPart Shape](#reasoningpart-shape)
+- [Events and Methods](#events-and-methods)
+- [Default Behavior](#default-behavior)
+- [Edge Cases and Restrictions](#edge-cases-and-restrictions)
+- [Best Practices](#best-practices)
+- [Limitations](#limitations)
 
 ---
 
-## Types of Response Blocks
+## Reasoning Overview
 
-The AI AssistView supports rendering **Chain of Thoughts** (also called `Thinking`) blocks, allowing you to visualize the model's reasoning process step by step before the final response is generated. The injectable module is ideal for extended reasoning models (such as Claude 3.5, GPT‑o1, and similar), which expose intermediate reasoning stages.
+The AI AssistView can show the model's reasoning summary above its answer, and it can ask the model to think before it answers. Reasoning is controlled by three component properties and by the reasoning fields of the prompt and response model:
 
-A single response may contain `Thinking`, `Text`, and `Tool` blocks in the `blocks` array. The component renders them in the order they appear.
+| Property / Field | Type | Description |
+|---|---|---|
+| `ShowReasoning` | bool | Shows the reasoning summary above the answer. Default `true`. |
+| `Reasoning` | bool or int | `true` or a token budget. Makes the model think before answering. Overrides the provider option `reasoning`. Default `null` (uses the provider option). |
+| `ReasoningEffort` | string | Effort of reasoning models: `minimal`, `low`, `medium` or `high`. Overrides the OpenAI provider option `reasoningEffort`. Default `null`. |
+| `reasoning` (Prompt model) | string | Markdown reasoning summary of a response. |
+| `reasoningDuration` (Prompt model) | number | How long the model reasoned, in milliseconds. |
 
-| Block Type | Description |
-|---|---|
-| `TextBlock` | Contains markdown content rendered as text. Specified with `blockType: 'text'` and `content` property. |
-| `ToolBlock` | Contains interactive tool or component. Specified with `blockType: 'tool'`, `toolName`, and optional `props`. |
-| `ThinkingBlock` | Contains reasoning stages with collapsible timeline visualization. Specified with `blockType: 'thinking'` and `stages` array. |
+The reasoning of a response is stored as a `ReasoningPart` (`type: 'reasoning'`) in the message parts. It has `text`, `done`, and optional `durationMs` and `startedAt`.
 
 ---
 
-## Configure the Thinking Block
+## Enable Reasoning in the View
 
-You can use the `Thinking` block type in the blocks array of the `addPromptResponse` method to dynamically push blocks including thinking blocks into the component at runtime. Pass an object containing a blocks array, and set the second argument `isFinalUpdate` to false during streaming and true for the final update.
+Set the reasoning properties with the `Html.EJS().AIAssistView` fluent API. The example uses a server-side prompt list and a client-side prompt request handler.
 
-> When only `blocks` are provided (no `response` text), the component will render the blocks directly and skip the default text-response rendering path. When both `blocks` and `response` are provided, the blocks are rendered first followed by the response text.
+```razor
+@using Syncfusion.EJ2.InteractiveChat
+@using Syncfusion.EJ2
 
-### Thinking Block Properties
+@Html.EJS().AIAssistView("aiAssistView")
+    .ShowReasoning(true)
+    .Reasoning(2048)
+    .ReasoningEffort("medium")
+    .EnableStreaming(true)
+    .PromptRequest("onPromptRequest")
+    .Render()
+
+<script>
+    var aiAssistViewInst = null;
+
+    window.onload = function () {
+        aiAssistViewInst = ej.base.getComponent(document.getElementById('aiAssistView'), 'aiassistview');
+    };
+
+    function onPromptRequest(args) {
+        // The provider streams the answer; pass the reasoning summary with the final update.
+        aiAssistViewInst.addPromptResponse(
+            { response: '**Answer:** The water cycle moves water between the surface and the atmosphere.' },
+            true,
+            { reasoning: 'Identified the request as a water cycle explanation. Summarized the key steps.', reasoningDurationMs: 1800 }
+        );
+    }
+</script>
+```
+
+> **Note:** `Reasoning(2048)` sets a token budget. Use `Reasoning(true)` to let the model decide. Both override the provider option `reasoning`.
+
+### Reasoning Properties
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `blockType` | `'thinking'` | — | Identifies this block as a thinking block. Required. |
-| `id` | string | auto-generated | Unique identifier for the block, used for collapsing/expanding state. |
-| `title` | string | `'Thinking...'` | Heading text shown in the collapsible header. |
-| `content` | string | — | Markdown text rendered as a description beneath the stages. |
-| `isActive` | boolean | `false` | When `true`, a Syncfusion spinner is shown inside the thinking header to indicate the reasoning is still in progress. |
-| `collapsed` | boolean | `true` | Initial collapsed state of the thinking block. |
-| `collapsible` | boolean | `true` | Whether the block can be expanded or collapsed by the user. |
-| `stages` | `ThinkingStage[]` | — | Array of reasoning stages rendered using the Timeline component. |
-
-**Example — Water Cycle Explanation:**
-
-```razor
-@using Syncfusion.EJ2.InteractiveChat
-@using Newtonsoft.Json
-
-@{
-    var stages = new[]
-    {
-        new { id = "step1", status = "completed", content = "Identified request as a water cycle explanation." },
-        new { id = "step2", status = "completed", content = "Summarized key stages concisely." },
-        new { id = "step3", status = "completed", content = "Composed a clear single-paragraph response." }
-    };
-
-    var prompts = new[]
-    {
-        new {
-            prompt = "Explain the water cycle.",
-            response = "<div>The water cycle is a continuous process where water evaporates from surfaces, forms clouds, and returns to Earth as precipitation.</div>",
-            suggestionData = new List<string>()
-        }
-    };
-
-    var promptsJson = Html.Raw(JsonConvert.SerializeObject(prompts));
-}
-
-<div class="aiassist-container" style="height: 350px; width: 650px;">
-    @Html.EJS().AIAssistView("aiAssistView").Prompts(prompts).PromptRequest("onPromptRequest").Created("onCreated").Render()
-</div>
-
-<script>
-    var promptsData = @promptsJson;
-
-    var thinkingAIAssistView;
-
-    function onCreated() {
-        var assistEle = document.getElementById('aiAssistView');
-        thinkingAIAssistView = ej.base.getInstance(assistEle, ejs.interactivechat.AIAssistView);
-    }
-
-    function onPromptRequest(args) {
-        setTimeout(function () {
-            thinkingAIAssistView.addPromptResponse({
-                blocks: [
-                    {
-                        blockType: "thinking",
-                        title: "Analyzing your question...",
-                        stages: [
-                            { id: "step1", status: "completed", content: "Identified request as a water cycle explanation." },
-                            { id: "step2", status: "completed", content: "Summarized key stages concisely." },
-                            { id: "step3", status: "completed", content: "Composed a clear single-paragraph response." }
-                        ]
-                    },
-                    {
-                        blockType: "text",
-                        content: "The water cycle is a continuous process involving evaporation, condensation, and precipitation. Water from oceans and land surfaces evaporates into vapor, rises through the atmosphere, cools, and condenses into clouds. When cloud water droplets become heavy enough, they fall as precipitation (rain, snow, or sleet) back to Earth's surface, where water flows into rivers, lakes, and oceans, restarting the cycle."
-                    }
-                ]
-            }, true);
-        }, 1000);
-    }
-</script>
-```
-
-```csharp
-public ActionResult AssistThinking()
-{
-    return View();
-}
-```
+| `ShowReasoning` | bool | `true` | Shows the reasoning summary above the answer. |
+| `Reasoning` | bool or int | `null` | `true` or a token budget. Overrides the provider option `reasoning`. |
+| `ReasoningEffort` | string | `null` | `minimal`, `low`, `medium` or `high`. Overrides the OpenAI option `reasoningEffort`. |
 
 ---
 
-## Adding Stages
+## Show a Reasoning Summary with a Response
 
-Each entry in the `stages` array represents a single reasoning step. Stages are rendered as timeline items, showing the progression of the AI's reasoning.
+### Reasoning Details in addPromptResponse
 
-### Stage Properties
+Pass the reasoning summary in the `details` argument of `addPromptResponse(response, isFinalUpdate, details)`:
 
-| Property | Type | Description |
+| Detail | Type | Description |
 |---|---|---|
-| `id` | string | Unique identifier for the stage. |
-| `content` | string | Markdown content for this stage. Supports `{index}` placeholders for inline context items. |
-| `status` | `'completed'` \| `'inprogress'` \| `'failed'` | Controls the icon/spinner shown on the timeline dot. |
-| `iconCss` | string | Custom CSS class for the timeline dot icon, overrides the default status icon. |
-| `editableContext` | `ThinkingContextItem[]` | Inline context items injected into the stage content via `{index}` placeholders. |
-
-### Adding Stage Status
-
-Each thinking stage will carry a `status` value that controls the visual indicator on its timeline dot:
-
-- **`completed`** — renders a check icon (`e-check`).
-- **`inprogress`** — renders an animated spinner.
-- **`failed`** — renders an error/cross icon (`e-error-treeview`).
-
-Use this to reflect real-time reasoning progress when streaming multi-step responses.
-
-**Example — Multi-step Reasoning with Status Updates:**
-
-```razor
-@using Syncfusion.EJ2.InteractiveChat
-
-@{
-    var promptSuggestions = new string[]
-    {
-        "Build a modern dashboard for my business",
-        "Create a login page with validation",
-        "Make a task management board"
-    };
-}
-
-<div class="aiassist-container" style="height: 350px; width: 650px;">
-    @Html.EJS().AIAssistView("aiAssistView").PromptSuggestions(promptSuggestions).PromptRequest("onPromptRequest").Created("onCreated").Render()
-</div>
-
-<script>
-    var thinkingAIAssistView;
-
-    function onCreated() {
-        var assistEle = document.getElementById('aiAssistView');
-        thinkingAIAssistView = ej.base.getInstance(assistEle, ejs.interactivechat.AIAssistView);
-    }
-
-    function onPromptRequest(args) {
-        // Step 1 — Initial response with inprogress stages
-        setTimeout(function () {
-            thinkingAIAssistView.addPromptResponse({
-                blocks: [
-                    {
-                        blockType: "thinking",
-                        title: "Planning your dashboard...",
-                        isActive: true,
-                        stages: [
-                            { id: "s1", status: "completed", content: "Analyzed your requirements and business type." },
-                            { id: "s2", status: "inprogress", content: "Selecting appropriate dashboard components." },
-                            { id: "s3", status: "inprogress", content: "Designing layout and data visualization." },
-                            { id: "s4", status: "inprogress", content: "Finalizing responsive design patterns." }
-                        ]
-                    }
-                ]
-            }, false);
-        }, 500);
-
-        // Step 2 — Update stages to completed
-        setTimeout(function () {
-            thinkingAIAssistView.addPromptResponse({
-                blocks: [
-                    {
-                        blockType: "thinking",
-                        title: "Planning your dashboard...",
-                        isActive: false,
-                        stages: [
-                            { id: "s1", status: "completed", content: "Analyzed your requirements and business type." },
-                            { id: "s2", status: "completed", content: "Selected Grid, Chart, Card, and KPI components." },
-                            { id: "s3", status: "completed", content: "Designed responsive 2-column layout with widgets." },
-                            { id: "s4", status: "completed", content: "Integrated real-time data binding patterns." }
-                        ]
-                    },
-                    {
-                        blockType: "text",
-                        content: "Here's your modern dashboard design:\n\n**Key Components:**\n- Sales KPI Cards (top row)\n- Monthly Revenue Chart (left)\n- Customer Distribution (right)\n- Recent Transactions Grid (bottom)\n\nThe dashboard is fully responsive and updates in real-time with live data."
-                    }
-                ]
-            }, true);
-        }, 3000);
-    }
-</script>
-```
-
-```csharp
-public ActionResult AssistThinkingSteps()
-{
-    return View();
-}
-```
-
-### Adding Context Items
-
-You can use inline context items which are optionally clickable badges that appear inline within the stage content. They are defined in the `editableContext` array of a `ThinkingStage` and are injected into the `content` string using `{index}` placeholders, which is the zero-based position in the `editableContext` array.
-
-Each context item is described by the following available `ThinkingContextItem` properties:
-
-| Property | Type | Description |
-|---|---|---|
-| `name` | string | Display label of the context badge. |
-| `type` | `'file'` \| `'variable'` \| `'search'` \| `'tool'` \| `'result'` \| `'context'` | Determines the badge icon and CSS class. |
-| `tooltipText` | string | Tooltip shown on hover. |
-| `clickable` | boolean | When `true`, clicking the badge fires the `editableContextClicked` event. |
-| `badge` | `'success'` \| `'warning'` \| `'failed'` \| `'pending'` \| `'info'` \| `'none'` | Status badge appended to the item. |
-
-**Example — Context Items with Inline References:**
-
-```razor
-@using Syncfusion.EJ2.InteractiveChat
-@using Newtonsoft.Json
-
-@{
-    var promptSuggestions = new string[]
-    {
-        "Build a modern dashboard for my business",
-        "Create a login page with validation",
-        "Make a task management board"
-    };
-}
-
-<div class="aiassist-container" style="height: 350px; width: 650px;">
-    @Html.EJS().AIAssistView("aiAssistView").PromptSuggestions(promptSuggestions).PromptRequest("onPromptRequest").Created("onCreated").Render()
-</div>
-
-<script>
-    var thinkingAIAssistView;
-
-    function onCreated() {
-        var assistEle = document.getElementById('aiAssistView');
-        thinkingAIAssistView = ej.base.getInstance(assistEle, ejs.interactivechat.AIAssistView);
-    }
-
-    function onPromptRequest(args) {
-        // Step 1
-        setTimeout(function () {
-            thinkingAIAssistView.addPromptResponse({
-                blocks: [
-                    {
-                        blockType: "thinking",
-                        title: "Building your dashboard...",
-                        stages: [
-                            {
-                                id: "search",
-                                status: "completed",
-                                content: "Searched best practices for {0} dashboards with {1}.",
-                                editableContext: [
-                                    { name: "business analytics", type: "search", tooltipText: "Search term", clickable: true, badge: "success" },
-                                    { name: "real-time updates", type: "search", tooltipText: "Search term", clickable: true, badge: "success" }
-                                ]
-                            },
-                            {
-                                id: "analyze",
-                                status: "completed",
-                                content: "Analyzed {0} and selected {1} as the best fit for your needs.",
-                                editableContext: [
-                                    { name: "requirements.pdf", type: "file", tooltipText: "Uploaded file", clickable: true, badge: "info" },
-                                    { name: "Syncfusion Grid + Chart", type: "tool", tooltipText: "Selected component", clickable: true, badge: "success" }
-                                ]
-                            },
-                            {
-                                id: "design",
-                                status: "completed",
-                                content: "Designed responsive layout using {0} and applied {1}.",
-                                editableContext: [
-                                    { name: "flexbox", type: "context", tooltipText: "CSS layout", clickable: true, badge: "none" },
-                                    { name: "Material Theme", type: "context", tooltipText: "Design system", clickable: true, badge: "success" }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        blockType: "text",
-                        content: "Your dashboard is ready with real-time data synchronization and responsive design."
-                    }
-                ]
-            }, true);
-        }, 1000);
-    }
-</script>
-```
-
-```csharp
-public ActionResult AssistThinkingSteps()
-{
-    return View();
-}
-```
-
----
-
-## Configure editableContextClicked Event
-
-The `editableContextClicked` event fires when a user clicks on an inline context item whose `clickable` property is `true`. Use this event to open a file preview, navigate to a source, or perform any custom action.
-
-| Event Argument | Type | Description |
-|---|---|---|
-| `event` | `Event` | The underlying browser click event. |
-| `contextItem` | `ThinkingContextItem` | The context item that was clicked, including all its configured properties. |
-
-**Example — Handling Context Item Clicks:**
+| `reasoning` | string | Markdown reasoning summary. |
+| `reasoningDurationMs` | number | How long the model reasoned, in milliseconds. |
 
 ```javascript
-aiAssistView.editableContextClicked = function (args) {
-    if (args.contextItem.type === 'file') {
-        openFilePreview(args.contextItem.name);
-    } else if (args.contextItem.type === 'search') {
-        performSearch(args.contextItem.name);
-    } else if (args.contextItem.type === 'tool') {
-        navigateToTool(args.contextItem.name);
+aiAssistViewInst.addPromptResponse(
+    { response: 'Here is the plan for the dashboard.' },
+    true,
+    {
+        reasoning: 'Analyzed the requirements. Selected the layout and chart types.',
+        reasoningDurationMs: 2400
     }
-};
+);
+```
 
-function openFilePreview(fileName) {
-    console.log("Opening file preview for: " + fileName);
-    // Custom file preview logic here
-}
+### ReasoningPart Shape
 
-function performSearch(term) {
-    console.log("Searching for: " + term);
-    // Custom search logic here
-}
+A reasoning part in a message has this shape. It is set by the component; you read it, you do not build it:
 
-function navigateToTool(toolName) {
-    console.log("Navigating to tool: " + toolName);
-    // Custom navigation logic here
-}
+```typescript
+interface ReasoningPart { type: 'reasoning'; text: string; done: boolean; durationMs?: number; startedAt?: number; }
 ```
 
 ---
 
-## Configure Thinking Block Template
+## Events and Methods
 
-You can use the `blockTemplate` property to customize the thinking block rendering. The template receives a context object with the following properties:
-
-| Context Property | Type | Description |
+| Name | Kind | Description |
 |---|---|---|
-| `block` | `ThinkingBlock` | The full thinking block model. |
-| `blockIndex` | number | Zero-based index of this block in the `blocks` array. |
-
-**Example — Custom Thinking Block Template:**
-
-```razor
-@using Syncfusion.EJ2.InteractiveChat
-@using Newtonsoft.Json
-
-@{
-    var prompts = new[]
-    {
-        new {
-            prompt = "What is the capital of France?",
-            response = "<div>Paris is the capital of France.</div>",
-            suggestionData = new List<string>()
-        }
-    };
-
-    var promptsJson = Html.Raw(JsonConvert.SerializeObject(prompts));
-}
-
-<div class="aiassist-container" style="height: 350px; width: 650px;">
-    @Html.EJS().AIAssistView("aiAssistView").Prompts(prompts).BlockTemplate("blockTemplate").PromptRequest("onPromptRequest").Created("onCreated").Render()
-</div>
-
-<script>
-    var promptsData = @promptsJson;
-
-    var thinkingAIAssistView;
-
-    function onCreated() {
-        var assistEle = document.getElementById('aiAssistView');
-        thinkingAIAssistView = ej.base.getInstance(assistEle, ejs.interactivechat.AIAssistView);
-    }
-
-    function blockTemplate(data) {
-        var block = data.block;
-        var stagesHtml = (block.stages || [])
-            .map(function (s) { return '<li>' + s.content + '</li>'; })
-            .join('');
-        return '<div class="custom-thinking-block">' +
-                   '<div class="custom-thinking-title">' +
-                       '<strong>' + (block.title || 'Thinking...') + '</strong>' +
-                   '</div>' +
-                   '<ul class="custom-stages-list">' + stagesHtml + '</ul>' +
-               '</div>';
-    }
-
-    function onPromptRequest(args) {
-        setTimeout(function () {
-            thinkingAIAssistView.addPromptResponse({
-                blocks: [
-                    {
-                        blockType: "thinking",
-                        title: "Retrieving information...",
-                        stages: [
-                            { id: "s1", status: "completed", content: "Identified the question about capital cities." },
-                            { id: "s2", status: "completed", content: "Retrieved geographical data." },
-                            { id: "s3", status: "completed", content: "Composed the answer." }
-                        ]
-                    },
-                    {
-                        blockType: "text",
-                        content: "Paris is the capital and largest city of France."
-                    }
-                ]
-            }, true);
-        }, 1000);
-    }
-</script>
-```
-
-```csharp
-public ActionResult AssistThinkingTemplate()
-{
-    return View();
-}
-```
-
-> **Note:** When `blockTemplate` is set, the default collapsible header, spinner, and Timeline rendering are completely replaced by your template. Collapse/expand behavior and spinner lifecycle management must be handled within the template itself.
+| `ShowReasoning` | Property | Shows or hides the reasoning summary above the answer. |
+| `Reasoning` | Property | `true` or a token budget for thinking before the answer. |
+| `ReasoningEffort` | Property | Reasoning effort of reasoning models. |
+| `PromptRequest` | Event | Fires when the user sends a prompt. Use it to call the model and add the response. |
+| `ResponseComplete` | Event | Fires when a response finishes. |
+| `addPromptResponse(response, isFinalUpdate, details)` | Method | Adds or updates the response. `details` takes `reasoning` and `reasoningDurationMs`. |
 
 ---
 
-## Configure Item Template
+## Default Behavior
 
-You can use the `itemTemplate` property to add individual thinking stages inside the Timeline. This property applies to every stage item within all thinking blocks.
-
-The template context for each stage item exposes:
-
-| Property | Description |
-|---|---|
-| `item` | Contains `content`, `cssClass`, `disabled`, `dotCss`, and `oppositeContent` properties of the timeline stage item. |
-| `itemIndex` | Current item index in the timeline. |
-
-**Example — Custom Stage Item Template:**
-
-```razor
-@using Syncfusion.EJ2.InteractiveChat
-@using Newtonsoft.Json
-
-@{
-    var prompts = new[]
-    {
-        new {
-            prompt = "Explain photosynthesis.",
-            response = "<div>Photosynthesis is the process by which plants convert light energy into chemical energy stored in glucose.</div>",
-            suggestionData = new List<string>()
-        }
-    };
-
-    var promptsJson = Html.Raw(JsonConvert.SerializeObject(prompts));
-}
-
-<div class="aiassist-container" style="height: 350px; width: 650px;">
-    @Html.EJS().AIAssistView("aiAssistView").Prompts(prompts).ItemTemplate("stageItemTemplate").PromptRequest("onPromptRequest").Created("onCreated").Render()
-</div>
-
-<script>
-    var promptsData = @promptsJson;
-
-    var thinkingAIAssistView;
-
-    function onCreated() {
-        var assistEle = document.getElementById('aiAssistView');
-        thinkingAIAssistView = ej.base.getInstance(assistEle, ejs.interactivechat.AIAssistView);
-    }
-
-    function stageItemTemplate(data) {
-        var item = data.item;
-        return '<div class="custom-stage-item">' +
-                   '<div class="stage-content">' + item.content + '</div>' +
-               '</div>';
-    }
-
-    function onPromptRequest(args) {
-        setTimeout(function () {
-            thinkingAIAssistView.addPromptResponse({
-                blocks: [
-                    {
-                        blockType: "thinking",
-                        title: "Understanding photosynthesis...",
-                        stages: [
-                            { id: "s1", status: "completed", content: "Identified biological process type." },
-                            { id: "s2", status: "completed", content: "Explained light-dependent and light-independent reactions." },
-                            { id: "s3", status: "completed", content: "Connected to glucose production." }
-                        ]
-                    },
-                    {
-                        blockType: "text",
-                        content: "Photosynthesis occurs in two main stages: the light-dependent reactions in the thylakoid membranes and the light-independent reactions (Calvin cycle) in the stroma, producing glucose as the primary energy source for the plant."
-                    }
-                ]
-            }, true);
-        }, 1000);
-    }
-</script>
-```
-
-```csharp
-public ActionResult StageItemTemplate()
-{
-    return View();
-}
-```
+- `ShowReasoning` is `true`, so a reasoning summary is shown above the answer when the response has one.
+- `Reasoning` and `ReasoningEffort` are `null`, so the provider options decide.
+- A response without `reasoning` in its details shows no reasoning summary.
 
 ---
 
-> **Important:** Thinking blocks are rendered as timeline visualizations. Use stages to communicate multi-step reasoning, and context items to add inline references or interactive elements within stage content.
+## Edge Cases and Restrictions
+
+- `Reasoning` and `ReasoningEffort` override the provider options only when set. `null` uses the provider option.
+- `reasoningDurationMs` is optional. When it is omitted, the component measures the reasoning time itself.
+- Reasoning is shown only for responses that carry a reasoning summary. Hiding it with `ShowReasoning(false)` keeps the answer and hides the summary.
+- Not every provider supports reasoning. The `Reasoning` and `ReasoningEffort` values apply only to providers that accept them.
+
+---
+
+## Best Practices
+
+- Keep the reasoning summary short and in Markdown. It is a summary, not the full chain of thought.
+- Send `reasoningDurationMs` with the final update so the duration shown matches the real time.
+- Use a token budget in `Reasoning` for cost control. Use `Reasoning(true)` when the model should decide.
+- Set `ShowReasoning(false)` when the summary should not be visible to end users.
+
+---
+
+## Limitations
+
+- The Syncfusion user guide describes a blocks-based reasoning API with thinking blocks, timeline steps, and context items. The ASP.NET MVC source in `src/ai-assistview` does not declare that API, so this skill follows the source. Do not use the block form of `addPromptResponse`, and do not use thinking block templates.
+- The reasoning summary is provided by the model provider. The component displays it but does not generate it.
+- Reasoning support depends on the model and the provider.

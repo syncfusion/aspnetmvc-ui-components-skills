@@ -191,3 +191,14 @@ Use the `ActiveView` property to set which view is shown on load. Value is zero-
 ```
 
 > In the example above, `ActiveView(1)` means the second view ("Response") is shown by default when the page loads.
+
+---
+
+## Notes from the UG Custom View Page
+
+- `Name` sets the header name of an `Assist` or `Custom` view.
+- `IconCss` sets the header icon. The built-in header icon is the `e-assistview-icon` class, which is used when `IconCss` is not set.
+- `ViewTemplate` sets the content of the view. It is used for the content of multiple views, including `Custom` views.
+- `ActiveView` sets the view shown on load. The default is `0`.
+
+Source: UG page "Custom View in AI AssistView". Names checked against `src/ai-assistview`: `views`, `activeView`.

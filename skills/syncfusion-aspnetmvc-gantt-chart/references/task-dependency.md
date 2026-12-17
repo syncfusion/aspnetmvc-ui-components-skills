@@ -13,6 +13,7 @@
 - [Validate Predecessor Links on Editing](#validate-predecessor-links-on-editing)
 - [Critical Path](#critical-path)
 - [Parent Task Dependencies](#parent-task-dependencies)
+- [Dependencies Across Virtualized Row Windows](#dependencies-across-virtualized-row-windows)
 - [Disable Dependency for Specific Tasks](#disable-dependency-for-specific-tasks)
 - [Dynamically Show or Hide Dependency Lines](#dynamically-show-or-hide-dependency-lines)
 
@@ -437,6 +438,26 @@ By default, parent-to-parent, parent-to-child, and child-to-parent dependencies 
     .TaskFields(tf => tf.Id("TaskId").Name("TaskName").StartDate("StartDate").Duration("Duration").Dependency("Predecessor").Child("SubTasks"))
     .Render()
 ```
+
+---
+
+## Dependencies Across Virtualized Row Windows
+
+The dependency relationship is stored in the mapped predecessor field, not in the currently rendered row elements. With row virtualization or DOM virtualization enabled, a dependency can connect tasks whose rows are rendered in different virtualized windows. No separate cross-page dependency field or connector option is required: configure the normal `TaskFields.Dependency` and task ID mappings and let the Gantt render the connector as the related rows enter the rendered viewport.
+
+```cshtml
+@Html.EJS().Gantt("gantt")
+    .DataSource((IEnumerable<object>)ViewBag.GanttData)
+    .Height("600px")
+    .EnableVirtualization(true)
+    .EnableDomVirtualization(true)
+    .TaskFields(tf => tf
+        .Id("TaskId").Name("TaskName").StartDate("StartDate").Duration("Duration")
+        .Dependency("Predecessor").ParentID("ParentId"))
+    .Render()
+```
+
+Keep predecessor IDs consistent with the mapped `TaskFields.Id` values. Virtualization limits which row DOM elements exist at a given moment; it does not replace dependency data or scheduling. A connector may not be visible while an endpoint is outside the rendered viewport/buffer and is rendered when the relevant rows are brought into view. Configure `DomVirtualizationSettings.RowBuffer` when you need more nearby rows kept in the DOM; this is a rendering/performance tradeoff, not a way to increase dependency validity or scheduling range. See [Virtual Scrolling](virtual-scroll.md) for row-buffer and height constraints.
 
 ---
 

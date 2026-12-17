@@ -18,6 +18,7 @@
   - [Adding Regenerate Item](#adding-regenerate-item)
   - [Adding Regenerated Response](#adding-regenerated-response)
   - [Pre-loading Regenerated Responses](#pre-loading-regenerated-responses)
+- [Response Feedback](#response-feedback)
 
 ---
 
@@ -301,7 +302,9 @@ function onCreated() {
 function toolbarItemClicked(args) {
     if (args.item.iconCss === 'e-icons e-refresh') {
         assistObj.prompts = [];
-        assistObj.promptSuggestions = suggestions; // reset suggestions
+        assistObj.promptSuggestions = [
+            { label: 'How do I prioritize my tasks?', prompt: 'How do I prioritize my tasks?' }
+        ]; // reset suggestions
     }
 }
 ```
@@ -536,3 +539,20 @@ public ActionResult AIAssistViewMvcController()
 ```
 
 > **Navigation UI:** The navigation UI appears automatically once more than one response is available. Users can cycle through regenerated responses using arrow buttons or keyboard navigation.
+
+---
+
+## Response Feedback
+
+Response feedback lets users rate each response. The rating is kept on the prompt item and reported through the `ResponseFeedback` event. The full reference is in [Answer feedback](answer-feedback.md).
+
+- `EnableFeedback` (default `true`) shows like and dislike buttons on responses. A dislike lets the user pick reasons and add a comment.
+- The rating is stored on the prompt item as `isResponseHelpful` (`true` for like, `false` for dislike), `feedbackReasons` (dislike only) and `feedbackComment`.
+- `ResponseFeedback` fires with `args.eventName` `feedback`; `args.payload` carries `messageId`, `threadId`, `value` (`positive`, `negative` or `null` when cleared), `reasons`, `reasonLabels` and `comment`.
+
+```razor
+@Html.EJS().AIAssistView("aiAssistView")
+    .EnableFeedback(true)
+    .ResponseFeedback("onResponseFeedback")
+    .Render()
+```

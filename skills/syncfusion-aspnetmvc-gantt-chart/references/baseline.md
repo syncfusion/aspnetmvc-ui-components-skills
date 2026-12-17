@@ -9,6 +9,7 @@ The baseline feature compares original planned schedules with actual task execut
 - [Implement Baseline](#implement-baseline)
 - [Customize Baseline Style](#customize-baseline-style)
 - [Customize Baseline Templates](#customize-baseline-templates)
+- [Multiple Baseline Rendering](#multiple-baseline-rendering)
 - [Baseline Milestone](#baseline-milestone)
 - [Combine with Other Features](#combine-with-other-features)
 
@@ -103,6 +104,8 @@ The `BaselineTemplate` property replaces the default baseline UI with a custom H
 ### Multiple Baseline Rendering
 
 By default, the Gantt supports a single baseline per task. Use `BaselineTemplate` to render multiple baselines from custom data fields — useful for comparing original vs revised schedules or visualizing multiple planning phases.
+
+There are no additional built-in baseline mappings for each version: the standard `TaskFields.BaselineStartDate` and `BaselineEndDate` fields configure the default baseline, while additional versions are application data (for example, `BaselineStartDate1`/`BaselineDuration1` and `BaselineStartDate2`/`BaselineDuration2`). `BaselineTemplate` must explicitly render each custom version; adding the fields as grid columns alone does not draw additional baseline bars. Keep `RenderBaseline(true)` enabled and ensure the template handles missing dates, zero-duration milestones, RTL positioning, and row height. Custom baseline elements also need their own CSS, stacking, and tooltip behavior if required.
 
 **Enhanced Model:**
 

@@ -19,6 +19,7 @@
 - [Task Dependencies](#task-dependencies)
 - [Adding Tasks](#adding-tasks)
   - [Programmatic Add — addRecord](#programmatic-add--addrecord)
+- [Copy and Paste Tasks](#copy-and-paste-tasks)
 - [Deleting Tasks](#deleting-tasks)
   - [Delete Confirmation Dialog](#delete-confirmation-dialog)
 - [Programmatic Update — updateRecordByID](#programmatic-update--updaterecordbyid)
@@ -620,6 +621,28 @@ document.getElementById('addRecord').addEventListener('click', function () {
 | `data` | object | Task data object with field values |
 | `rowPosition` | string | `Top` \| `Bottom` \| `Above` \| `Below` \| `Child` |
 | `rowIndex` | number _(optional)_ | Zero-based index of the reference row |
+
+---
+
+## Copy and Paste Tasks
+
+Enable task copy/paste with `AllowTaskCopyPaste(true)`. Copy and paste require row selection and task addition: enable `AllowSelection`, use `SelectionSettings.Mode` `Row` or `Both`, and allow adding in `EditSettings`. Set selection type to `Multiple` to copy multiple selected rows.
+
+```cshtml
+@Html.EJS().Gantt("gantt")
+    .DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .AllowTaskCopyPaste(true)
+    .AllowSelection(true)
+    .SelectionSettings(s => s
+        .Mode(Syncfusion.EJ2.Grids.SelectionMode.Row)
+        .Type(Syncfusion.EJ2.Grids.SelectionType.Multiple))
+    .EditSettings(e => e.AllowAdding(true))
+    .TaskFields(tf => tf.Id("TaskID").Name("TaskName").StartDate("StartDate")
+        .Duration("Duration").Progress("Progress").Child("SubTasks"))
+    .Render()
+```
+
+Use **Ctrl+C** / **Ctrl+V** on Windows and Linux, or **Command+C** / **Command+V** on macOS. Paste inserts the copied task or tasks below the selected row. Child tasks are copied with their parent task. Copy/paste is keyboard-only; there is no built-in toolbar command or touch gesture. Cell selection is not supported for this operation. Pasted tasks are additions, so ensure the application's add and persistence workflow can accept new records and IDs.
 
 ---
 

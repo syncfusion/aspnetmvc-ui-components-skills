@@ -6,6 +6,7 @@
 - [addPromptResponse — Object](#addpromptresponse--object)
 - [executePrompt](#executeprompt)
 - [scrollToBottom](#scrolltobottom)
+- [Methods of the New Features](#methods-of-the-new-features)
 
 ---
 
@@ -32,12 +33,13 @@ var assistObj = ej.base.getComponent(document.getElementById('aiAssistView'), 'a
 
 Adds a response string to the **most recently submitted prompt**. Use this as the standard way to display AI-generated responses.
 
-**Signature:** `assistObj.addPromptResponse(response: string, isFinal?: boolean)`
+**Signature:** `assistObj.addPromptResponse(response: string | Object, isFinalUpdate?: boolean, details?: ResponseDetails)`
 
 | Parameter | Type | Description |
 |---|---|---|
-| `response` | string | The response content (plain text or HTML string) |
-| `isFinal` | bool (optional) | `true` marks the response as complete (stops loading indicator) |
+| `response` | string or Object | The response content (Markdown text), or `{ response }` / `{ prompt, response }` |
+| `isFinalUpdate` | bool (optional, default `true`) | `true` completes the response (stops loading indicator) |
+| `details` | ResponseDetails (optional) | Reasoning, sources, suggestions, usage and timing of the response |
 
 ```razor
 @using Syncfusion.EJ2.InteractiveChat
@@ -66,7 +68,7 @@ Adds a response string to the **most recently submitted prompt**. Use this as th
 </script>
 ```
 
-**Streaming pattern** — call repeatedly with `isFinal: false` until the last chunk:
+**Streaming pattern** — call repeatedly with `isFinalUpdate: false` until the last chunk:
 
 ```javascript
 async function streamResponse(fullText) {
@@ -74,8 +76,8 @@ async function streamResponse(fullText) {
     for (let i = 0; i < fullText.length; i++) {
         current += fullText[i];
         if (i % 10 === 0 || i === fullText.length - 1) {
-            const isFinal = (i === fullText.length - 1);
-            assistObj.addPromptResponse(current, isFinal);
+            const isFinalUpdate = (i === fullText.length - 1);
+            assistObj.addPromptResponse(current, isFinalUpdate);
             assistObj.scrollToBottom();
         }
         await new Promise(r => setTimeout(r, 15));
@@ -183,3 +185,17 @@ async function streamResponse(text) {
 ```
 
 > **When to call:** Call after each `addPromptResponse()` during streaming to keep the user's view pinned to the latest content. Not needed if `EnableScrollToBottom` handles it automatically via the floating icon.
+
+---
+
+## Methods of the New Features
+
+The following methods belong to other features and are described on their reference pages:
+
+- `createConversation`, `selectConversation`, `deleteConversation`, `deleteAllConversations`, `forkConversation`, `getBranches`, `openBranchList`, `exportConversation`: [Conversation history](conversation-history.md)
+- `restoreCheckpoint`: [Plans, checkpoints and tool-call controls](plans-checkpoints-tool-controls.md)
+- `executeTool`: [Tool activity display](tool-activity-display.md)
+- `setQuotedText`: [Quote selected text](quote-selected-text.md)
+- `addResponseFile`: [File preview](file-preview.md)
+- `getConversationUsage`: [Budgets and usage](budgets-and-usage.md)
+- `startVoiceMode`, `stopVoiceMode`: [Voice mode](voice-mode.md)

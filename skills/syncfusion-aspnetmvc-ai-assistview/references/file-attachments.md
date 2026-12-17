@@ -92,7 +92,7 @@ public ActionResult Remove(string fileName)
 
 ## Restrict File Types
 
-Use `AllowedFileType` inside `AttachmentSettings` to restrict which file types users can attach. Pass a comma-separated string of extensions.
+Use `AllowedFileTypes` inside `AttachmentSettings` to restrict which file types users can attach. Pass a comma-separated string of extensions.
 
 ```razor
 @Html.EJS().AIAssistView("aiAssistView")
@@ -101,7 +101,7 @@ Use `AllowedFileType` inside `AttachmentSettings` to restrict which file types u
     {
         SaveUrl = @Url.Content("https://services.syncfusion.com/aspnet/production/api/FileUploader/Save"),
         RemoveUrl = @Url.Content("https://services.syncfusion.com/aspnet/production/api/FileUploader/Remove"),
-        AllowedFileType = ".png,.jpg,.pdf"
+        AllowedFileTypes = ".png,.jpg,.pdf"
     })
     .PromptRequest("onPromptRequest")
     .Created("onCreated")
@@ -163,7 +163,7 @@ Use `MaximumCount` to limit how many files a user can attach at once. Default: `
     {
         SaveUrl    = @Url.Content("/api/FileUploader/Save"),
         RemoveUrl  = @Url.Content("/api/FileUploader/Remove"),
-        AllowedFileType = ".png,.jpg,.jpeg,.pdf,.docx",
+        AllowedFileTypes = ".png,.jpg,.jpeg,.pdf,.docx",
         MaxFileSize = 5000000,    // 5 MB
         MaximumCount = 3
     })
@@ -176,6 +176,6 @@ Use `MaximumCount` to limit how many files a user can attach at once. Default: `
 |---|---|---|---|
 | `SaveUrl` | string | — | Server endpoint to handle file upload |
 | `RemoveUrl` | string | — | Server endpoint to handle file removal |
-| `AllowedFileType` | string | — | Comma-separated allowed extensions (e.g., `".png,.pdf"`) |
+| `AllowedFileTypes` | string | — | Comma-separated allowed extensions (e.g., `".png,.pdf"`) |
 | `MaxFileSize` | int | `2000000` | Maximum file size in bytes |
 | `MaximumCount` | int | `10` | Maximum number of files per prompt submission |

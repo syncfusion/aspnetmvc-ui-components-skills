@@ -151,9 +151,10 @@ Pre-define suggestion chips and match them to responses in the `PromptRequest` h
 @using Newtonsoft.Json
 
 @{
-    var suggestions = new string[] {
-        "How do I prioritize my tasks?",
-        "How can I improve my time management skills?"
+    var suggestions = new List<StarterPrompt>
+    {
+        new StarterPrompt { Label = "Prioritize tasks", Prompt = "How do I prioritize my tasks?" },
+        new StarterPrompt { Label = "Time management", Prompt = "How can I improve my time management skills?" }
     };
 
     var prompts = new[]
@@ -161,12 +162,12 @@ Pre-define suggestion chips and match them to responses in the `PromptRequest` h
         new {
             prompt = "How do I prioritize my tasks?",
             response = "Prioritize tasks by urgency and impact: tackle high-impact tasks first, delegate when possible, and break large tasks into smaller steps.",
-            suggestionData = new List<string>()
+            suggestions = new List<string>()
         },
         new {
             prompt = "How can I improve my time management skills?",
             response = "To improve time management, try setting clear goals, using a planner, prioritizing tasks, breaking tasks into smaller steps, and minimizing distractions.",
-            suggestionData = new List<string>()
+            suggestions = new List<string>()
         }
     };
 

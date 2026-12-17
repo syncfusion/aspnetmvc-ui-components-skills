@@ -5,6 +5,7 @@
 - [Left, Right, and Task Labels](#left-right-and-task-labels)
 - [Label Templates](#label-templates)
 - [Tooltip Settings](#tooltip-settings)
+- [Segmented Taskbar Tooltip](#segmented-taskbar-tooltip)
 - [Taskbar Tooltip Template](#taskbar-tooltip-template)
 - [Connector Line Tooltip](#connector-line-tooltip)
 - [Baseline Tooltip](#baseline-tooltip)
@@ -117,6 +118,23 @@ Configure the tooltip shown when hovering over taskbars using `TooltipSettings`:
 | `Connector` | Template ID for connector line hover tooltip |
 | `Baseline` | Template ID for baseline bar hover tooltip |
 | `EditingTip` | Template ID for the tooltip shown during taskbar drag |
+
+---
+
+## Segmented Taskbar Tooltip
+
+For split tasks, set both `TooltipSettings.ShowTooltip(true)` and `TooltipSettings.ShowSegmentTooltip(true)` to show a separate tooltip for each segment. `ShowSegmentTooltip` defaults to `false`.
+
+```cshtml
+@Html.EJS().Gantt("Gantt")
+    .DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .TaskFields(tf => tf.Id("TaskID").Name("TaskName").StartDate("StartDate")
+        .Duration("Duration").Progress("Progress").ParentID("ParentID").Segments("Segments"))
+    .TooltipSettings(ts => ts.ShowTooltip(true).ShowSegmentTooltip(true))
+    .Render()
+```
+
+Hovering over a segment shows its segment-specific task information. Hovering over the gap between segments shows task-level information. Segments must be mapped through `TaskFields.Segments`; this option changes tooltip targeting and does not create or edit segments. Use the ordinary `TooltipSettings.Taskbar` template for task-level taskbar tooltip customization and `BeforeTooltipRender` when tooltip content must be adjusted per task.
 
 ---
 

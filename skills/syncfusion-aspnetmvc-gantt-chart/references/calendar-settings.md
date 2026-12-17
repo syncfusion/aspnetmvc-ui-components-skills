@@ -9,6 +9,9 @@
 - [Supported Scenarios](#supported-scenarios)
 - [Feature Limitations](#feature-limitations)
 - [Best Practices](#best-practices)
+- [Task Calendar Inheritance](#task-calendar-inheritance)
+- [Recurring Holidays and Exceptions](#recurring-holidays-and-exceptions)
+- [Highlight Non-Working Time](#highlight-non-working-time)
 
 ---
 
@@ -408,6 +411,105 @@ Use calendar exceptions to define days with reduced working hours:
 8. **Validate Dependencies**: After assigning task calendars, verify that task dependencies are calculated correctly, especially when predecessor and successor use different calendars.
 
 ---
+
+## Task Calendar Inheritance
+
+Task calendars can inherit settings from another task calendar. Set `ParentId` on a task-calendar record to the `calendarId` of its parent. The task's mapped `CalendarId` still selects the calendar; inheritance supplies settings omitted by that selected calendar.
+
+```cshtml
+.TaskFields(tf => tf.Id("TaskId").Name("TaskName").StartDate("StartDate")
+    .Duration("Duration").CalendarId("CalendarId"))
+.CalendarSettings(cs => cs
+    .ProjectCalendar(pc => pc.WorkingTime(new List<object> { new { from = 8, to = 17 } }))
+    .TaskCalendars(new List<object>
+    {
+        new { calendarId = "company", workWeek = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" },
+            workingTime = new[] { new { from = 9, to = 12 }, new { from = 13, to = 17 } } },
+        new { calendarId = "regional", parentId = "company" }
+    }))
+```
+
+The assigned calendar takes precedence, followed by its nearest parent, then more distant parents. This resolution applies to `WorkWeek`, `WorkingTime`, `WeekWorkingTime`, `Holidays`, and `Exceptions`. A task calendar's fixed holidays and exceptions are not merged with the project calendar's date rules. A recurring project-calendar holiday is a fallback only when no rule in the assigned calendar chain covers that date.
+
+Important edge cases:
+
+- An undefined `WorkWeek` can inherit; an explicit empty `WorkWeek` does not inherit and falls back to global `WorkWeek`, then Monday-Friday.
+- An empty or omitted `WorkingTime` uses the nearest non-empty ancestor value, then project working time.
+- A `WeekWorkingTime` entry replaces the schedule for its weekday. An omitted weekday can inherit; an entry with an empty `TimeRange` continues to the nearest ancestor and then normal working-time resolution.
+- For the same calendar, an exception takes precedence over a holiday. Across calendars, the nearest calendar's date rule wins.
+- Missing parent IDs, self-references, and parent cycles are ignored.
+
+## Recurring Holidays and Exceptions
+
+Set `Recurrence` on a holiday or calendar exception to repeat its `From`-`To` span. `From` is the anchor date; `To` is inclusive and defines the span repeated at each occurrence. If `To` is omitted, only the anchor date repeats. Recurrence defaults to `null` (a one-time record).
+
+| `Recurrence` property | Type | Default | Notes |
+|---|---|---|---|
+| `Frequency` | `daily`, `weekly`, `monthly`, `yearly` | `null` | Required when recurrence is configured. |
+| `Interval` | number | `1` | Positive number of frequency periods between occurrences. |
+| `DaysOfWeek` | `DayOfWeek[]` | `null` | Unique, case-sensitive weekday names; used for weekly and ordinal rules. |
+| `DayOfMonth` | number or `"last"` | `null` | Monthly or yearly day selector (`1`-`31` or `"last"`). |
+| `WeekOfMonth` | number or `"last"` | `null` | Ordinal `1`-`4` or `"last"`; requires exactly one weekday. |
+| `Month` | number | `null` | Yearly month from `1` to `12`. |
+| `Count` | number | `null` | Positive count of occurrence starts, including the anchor. Mutually exclusive with `Until`. |
+| `Until` | `Date` or string | `null` | Inclusive end date for occurrence starts. |
+
+For example, configure a monthly holiday on the tenth for three occurrences:
+
+```cshtml
+.CalendarSettings(cs => cs.TaskCalendars(new List<object>
+{
+    new
+    {
+        calendarId = "regional",
+        holidays = new[]
+        {
+            new
+            {
+                from = new DateTime(2026, 4, 10),
+                to = new DateTime(2026, 4, 10),
+                label = "Regional closure",
+                recurrence = new { frequency = "monthly", interval = 1, dayOfMonth = 10, count = 3 }
+            }
+        }
+    }
+}))
+```
+
+Recurrence selectors must match the frequency. Do not combine `DayOfMonth` with `DaysOfWeek` or `WeekOfMonth`; ordinal rules use exactly one weekday. When recurrence is configured, `From` is required and must match its selectors; `To`, if supplied, cannot precede `From`. `Until` must be a valid date on or after `From`. Dates use local date interpretation; use consistent date values when the app operates across time zones.
+
+Monthly rules for days 29-31 skip months without that date, and yearly February 29 rules skip non-leap years; skipped starts do not consume `Count`. Expansion is evaluated for the scheduling window and is capped at 100 years beyond that window. Invalid recurrence on initial load is reported through `ActionFailure`; with valid source dates it falls back to a one-time rule, while invalid source dates are skipped. Invalid recurrence introduced by a calendar update is reported and the previous calendar configuration is retained.
+
+## Highlight Non-Working Time
+
+Calendar highlighting is visual only; it shows non-working intervals on the timeline and does not define or change the calendar rules used by scheduling.
+
+| Gantt property | Scope | Default |
+|---|---|---|
+| `HighlightProjectNonWorkingTime` | Highlights non-working periods from the project calendar, including project weekends and holidays. | `false` |
+| `HighlightTaskNonWorkingTime` | Highlights non-working periods from task calendars assigned through `TaskFields.CalendarId`. | `false` |
+
+```cshtml
+@Html.EJS().Gantt("Gantt")
+    .DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .TaskFields(tf => tf.Id("TaskId").Name("TaskName").StartDate("StartDate")
+        .Duration("Duration").CalendarId("CalendarId").Child("SubTasks"))
+    .HighlightProjectNonWorkingTime(true)
+    .HighlightTaskNonWorkingTime(true)
+    .CalendarSettings(cs => cs
+        .ProjectCalendar(pc => pc.Holidays(new List<object>
+        {
+            new { from = new DateTime(2026, 4, 14), to = new DateTime(2026, 4, 14), label = "Project Holiday" }
+        }))
+        .TaskCalendars(new List<object>
+        {
+            new { calendarId = "day-shift", holidays = new[] {
+                new { from = new DateTime(2026, 4, 18), to = new DateTime(2026, 4, 18), label = "Team closure" } } }
+        }))
+    .Render()
+```
+
+Both settings can be toggled on the client through `gantt.highlightProjectNonWorkingTime` and `gantt.highlightTaskNonWorkingTime`. A task must have a matching `CalendarId` for task-calendar highlighting. Project-calendar highlighting does not merge project fixed holidays or exceptions into a task assigned to a separate calendar.
 
 ## See Also
 

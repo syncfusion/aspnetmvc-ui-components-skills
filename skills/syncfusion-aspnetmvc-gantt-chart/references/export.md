@@ -45,6 +45,7 @@
 - [Export via Toolbar](#export-via-toolbar)
 - [Export Events](#export-events)
 - [Programmatic Export](#programmatic-export)
+- [ICS Export](#ics-export)
 
 ---
 
@@ -1310,6 +1311,48 @@ function onPdfExportComplete(args) {
 | `excelExportComplete` | `.ExcelExportComplete()` | After Excel/CSV export finishes — restore column visibility |
 | `beforePdfExport` | `.BeforePdfExport()` | Before PDF export begins — modify properties or column visibility |
 | `pdfExportComplete` | `.PdfExportComplete()` | After PDF export finishes — access `args.blobData` for blob export |
+
+---
+
+## ICS Export
+
+Export task schedules as an iCalendar `.ics` file for calendar applications. Enable `.AllowIcsExport(true)`, add the `"IcsExport"` toolbar item, and call `icsExport()` from the toolbar click handler:
+
+```cshtml
+@Html.EJS().Gantt("Gantt")
+    .DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .TaskFields(tf => tf.Id("TaskID").Name("TaskName").StartDate("StartDate")
+        .EndDate("EndDate").Duration("Duration").ParentID("ParentID"))
+    .AllowIcsExport(true)
+    .Toolbar(new List<string> { "IcsExport" })
+    .ToolbarClick("toolbarClick")
+    .Render()
+<script>
+function toolbarClick(args) {
+    if (args.item.id === "Gantt_icsexport") {
+        document.getElementById("Gantt").ej2_instances[0].icsExport({
+            fileName: "project-schedule.ics",
+            includeSummaryTasks: false,
+            includeMilestones: false,
+            includeUnscheduledTasks: false,
+            timezone: "UTC"
+        });
+    }
+}
+</script>
+```
+
+`icsExport(options)` accepts these optional settings:
+
+| Option | Type | Default behavior |
+|---|---|---|
+| `fileName` | string | Specifies the generated file name. |
+| `includeSummaryTasks` | boolean | Summary tasks are excluded unless set to `true`. |
+| `includeMilestones` | boolean | Milestones are excluded unless set to `true`. |
+| `includeUnscheduledTasks` | boolean | Unscheduled tasks are excluded unless set to `true`. |
+| `timezone` | string | Source time zone used to serialize task dates; set explicitly where calendar-date consistency matters. |
+
+This exports task schedule data, not the Gantt's timeline layout or taskbar formatting. Map the corresponding task fields (including `Milestone` when exporting milestone tasks), and decide whether summary, milestone, and unscheduled records belong in the target calendar. ICS export has its own enablement and toolbar item; it is separate from Excel/PDF export settings.
 
 ---
 

@@ -7,6 +7,7 @@
 - [Validate Manual Tasks on Linking](#validate-manual-tasks-on-linking)
 - [Custom Scheduling (Mixed)](#custom-scheduling-mixed)
 - [Unscheduled Tasks](#unscheduled-tasks)
+- [Inactive Tasks](#inactive-tasks)
 - [Milestones](#milestones)
 - [Working Time Range](#working-time-range)
 - [Week-Specific Working Time](#week-specific-working-time)
@@ -137,6 +138,39 @@ Tasks without complete date information are called unscheduled tasks. Enable the
 | Start + End | Full taskbar | Full taskbar |
 
 > If `AllowUnscheduledTasks` is `false`, Gantt defaults duration to 1 day from project start date.
+
+---
+
+## Inactive Tasks
+
+Inactive tasks remain visible with their own dates and stored duration but are excluded from active project scheduling calculations. Inject the `InactiveTask` module and map a boolean task-data field using `TaskFields.InactiveState`. Mapping the field also provides the built-in checkbox column; the state can also be changed in the edit dialog's Advanced tab.
+
+```cshtml
+@Html.EJS().Gantt("gantt")
+    .DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .TaskFields(tf => tf.Id("TaskId").Name("TaskName").StartDate("StartDate")
+        .Duration("Duration").Dependency("Predecessor").InactiveState("Inactive"))
+    .EditSettings(es => es.AllowEditing(true))
+    .Columns(col =>
+    {
+        col.Field("TaskId").HeaderText("ID").Add();
+        col.Field("TaskName").HeaderText("Task Name").Add();
+        col.Field("Inactive").HeaderText("Inactive").DisplayAsCheckBox(true).Add();
+    })
+    .Render()
+```
+
+Set the mapped `Inactive` boolean in the MVC data model to `true` for inactive tasks. With editing enabled, users can change the state through the checkbox column or the edit dialog's Advanced tab; the component then recalculates affected schedules. Runtime methods such as `updateRecordByID` and `updateInActiveTaskStateByID` are client-side EJ2 APIs, not MVC helper methods.
+
+Hierarchy and scheduling behavior:
+
+- Marking a parent inactive marks its descendants inactive. A parent is inactive when all children are inactive; activating a child reactivates its parent without activating its inactive siblings.
+- Inactive tasks are excluded from predecessor scheduling, parent date/work roll-up, and critical-path calculations. Their dependency links remain in the data.
+- An inactive predecessor does not schedule an active successor. An active predecessor still schedules an inactive successor. A dependency between two inactive tasks is still validated.
+- Editing or dragging an inactive task changes only its own dates; it does not move another task. Parent taskbars use the inactive visual style when the parent is inactive.
+- The state update recalculates affected schedules and is recorded as one undoable action when undo/redo is enabled.
+
+Use the mapped data value as the source of truth; do not infer active status from a task's dates or progress. See [Task Dependencies](task-dependency.md) for normal dependency-link validation.
 
 ---
 

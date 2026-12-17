@@ -63,8 +63,8 @@ async function streamResponse(responseText) {
     while (i < responseText.length && !stopStreaming) {
         current += responseText[i++];
         if (i % rate === 0 || i === responseText.length) {
-            const isFinal = (i === responseText.length);
-            assistObj.addPromptResponse(marked.parse(current), isFinal);
+            const isFinalUpdate = (i === responseText.length);
+            assistObj.addPromptResponse(marked.parse(current), isFinalUpdate);
             assistObj.scrollToBottom();
         }
         await new Promise(r => setTimeout(r, 15));
@@ -142,7 +142,7 @@ public async Task<IActionResult> GetAIResponse([FromBody] PromptRequest request)
 ```razor
 @Html.EJS().AIAssistView("aiAssistView")
     .BannerTemplate("#bannerContent")
-    .PromptSuggestions(ViewBag.PromptSuggestionData)
+    .PromptSuggestions((List<StarterPrompt>)ViewBag.PromptSuggestionData)
     .PromptRequest("onPromptRequest")
     .Created("onCreated")
     .StopRespondingClick("stopRespondingClick")
@@ -320,47 +320,60 @@ public async Task<IActionResult> GetAIResponse([FromBody] PromptRequest request)
 
 ## MCP Server Integration
 
-Integrate with a [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for file-aware AI analysis. Supports `@filename` mentions in prompts to inject file contents into the AI context.
+Integrate the AI AssistView with an [MCP](https://modelcontextprotocol.io) backend that uses OpenAI and local file tools. Users type `@` in the prompt box to mention files; the contents of the mentioned files are added to the AI context. Source: UG page "Integrate MCP with ASP.NET MVC AI AssistView".
 
-**Start MCP server (Node.js):**
+**Prerequisites:**
+
+1. Node.js 16 or higher, with npm.
+2. An OpenAI account and an API key.
+3. The `Syncfusion.EJ2.MVC5` NuGet package.
+4. The [Markdig](https://www.nuget.org/packages/Markdig) NuGet package, for parsing Markdown responses.
+
+**Install server dependencies:**
 ```bash
 npm install express cors @modelcontextprotocol/sdk
-node mcp-server.mjs
 ```
 
-**JavaScript — send to MCP server:**
+**Create `mcp-server.mjs`:** the server exposes `GET /events` (SSE stream) and `POST /messages`, registers the `text.generate` tool (OpenAI Chat Completions) and the `fs.read` tool (reads files under a base directory only), provides `POST /assist/chat` for the view, detects `@filename` tokens in prompts, and keeps session history in memory by `sessionId`. It expects an OpenAI key in `OPENAI_API_KEY` and a base folder in `FS_BASE_DIR`.
+
+**Configure the view** (`Views/Home/Index.cshtml`): the `PromptRequest` event sends the prompt, including `@` file references, to `/assist/chat`. The server extracts the unique file references, reads them from `FS_BASE_DIR` and injects their contents into the conversation before OpenAI answers.
+
+```razor
+@Html.EJS().AIAssistView("aiAssistView")
+    .PromptRequest("onPromptRequest")
+    .Created("onCreated")
+    .Render()
+```
 
 ```javascript
 var sessionId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
 
 function onPromptRequest(args) {
-    fetch('http://localhost:3000/assist/chat', {
+    fetch('/assist/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            sessionId: sessionId,
-            prompt: args.prompt,
-            model: 'gpt-4o-mini',
-            temperature: 0.2,
-            max_tokens: 512
-        })
+        body: JSON.stringify({ sessionId: sessionId, prompt: args.prompt })
     })
     .then(r => r.json())
-    .then(data => {
-        stopStreaming = false;
-        streamResponse((data.content || '').trim() || 'No response received.');
-    })
-    .catch(err => {
-        assistObj.addPromptResponse('⚠️ Failed to connect to MCP server at http://localhost:3000.', true);
-    });
+    .then(data => streamResponse((data.content || '').trim() || 'No response received.'))
+    .catch(() => assistObj.addPromptResponse('⚠️ Failed to reach the MCP backend.', true));
 }
 ```
 
-> **@mention files:** Type `@filename.ext` in the prompt box to attach file contents to the AI context. The MCP server reads the file from its configured `FS_BASE_DIR` and injects it.
+**Run:** start the server with `node mcp-server.mjs`, then run the ASP.NET MVC project in Visual Studio or IIS Express.
+
+**Troubleshooting:**
+
+- `401/403 from OpenAI`: verify `OPENAI_API_KEY` and the model deployment name.
+- `File path errors`: check that `FS_BASE_DIR` is set and that paths are relative to it.
+- `CORS issues`: confirm the server allows requests from your site's origin.
+- `SSE stream testing`: run `curl -N http://localhost:3000/events` to verify the stream is active.
 
 ---
 
 ## Speech-to-Text
+
+Live voice conversations are described in [Voice Mode](voice-mode.md).
 
 Enable voice input using the browser's Web Speech API via `SpeechToTextSettings`.
 
@@ -431,9 +444,9 @@ function onSpeechStop(args) {
 }
 
 function onTranscriptChanged(args) {
-    // args.text — current transcript (interim or final)
-    // args.isFinal — true when recognition finalizes the phrase
-    document.getElementById('transcript').textContent = args.text || '';
+    // args.transcript — current transcript (interim or final)
+    // args.isInterimResult — true while the phrase is still changing
+    document.getElementById('transcript').textContent = args.transcript || '';
 }
 
 function onSpeechError(args) {

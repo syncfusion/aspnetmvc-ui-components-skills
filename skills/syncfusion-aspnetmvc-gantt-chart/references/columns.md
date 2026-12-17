@@ -1,6 +1,8 @@
 ﻿# Columns — Syncfusion ASP.NET MVC Gantt Chart
 
 ## Table of Contents
+- [Stacked Headers](#stacked-headers)
+- [Aggregate Columns](#aggregate-columns)
 - [Defining Columns](#defining-columns)
 - [Column Properties Reference](#column-properties-reference)
 - [Custom Column Header](#custom-column-header)
@@ -19,6 +21,69 @@
 - [WBS Column](#wbs-column)
 - [Column Menu](#column-menu)
 - [TreeColumnIndex](#treecolumnindex)
+
+---
+
+## Stacked Headers
+
+Group related TreeGrid columns under a parent header by setting the parent's `HeaderText` and nesting child column definitions in `Columns`. In the MVC helper, define nested columns as objects:
+
+```cshtml
+.Columns(new object[]
+{
+    new
+    {
+        headerText = "Task Information",
+        textAlign = "Center",
+        columns = new object[]
+        {
+            new { field = "TaskId", headerText = "Task ID", width = 90 },
+            new { field = "TaskName", headerText = "Task Name", width = 220 }
+        }
+    },
+    new
+    {
+        headerText = "Schedule",
+        columns = new object[]
+        {
+            new { field = "StartDate", headerText = "Start Date", width = 130 },
+            new { field = "EndDate", headerText = "End Date", width = 130 }
+        }
+    }
+})
+```
+
+Stacked headers can be nested. Child columns retain their own sorting, filtering, resizing, reordering, editing, formatting, and visibility configuration; these operations apply to the child column, not its parent group. Continue to set `TreeColumnIndex` to the index of the task-name leaf column in the flattened column order. The feature groups grid columns only; it does not add groups to the timeline tiers.
+
+---
+
+## Aggregate Columns
+
+Aggregate columns summarize child-task data in parent summary rows and/or the footer. Configure `.Aggregates(...)` with an aggregate and its columns. Supported built-in types are `Sum`, `Average`, `Min`, `Max`, and `Count`; use `Custom` with a client-side `CustomAggregate` function for application-specific calculations.
+
+```cshtml
+.Aggregates(new List<Syncfusion.EJ2.Gantt.GanttAggregate>
+{
+    new Syncfusion.EJ2.Gantt.GanttAggregate
+    {
+        ShowChildSummary = true,
+        Columns = new List<Syncfusion.EJ2.Gantt.GanttAggregateColumn>
+        {
+            new Syncfusion.EJ2.Gantt.GanttAggregateColumn
+            {
+                Field = "ActualCost",
+                Type = "Sum",
+                Format = "C0",
+                FooterTemplate = "Total: ${Sum}"
+            }
+        }
+    }
+})
+```
+
+`Field` selects the data field, `Type` selects the calculation, `Format` formats the result, and `FooterTemplate` controls the footer text. `ShowChildSummary` defaults to `true`, showing values in summary rows and the footer; set it to `false` to show aggregate values only in the footer. A custom aggregate receives the records for the relevant child collection and returns the custom result. Exclude summary rows in custom calculations when the data passed to the function includes them, and handle empty values and divide-by-zero cases explicitly.
+
+Aggregates summarize data; they do not alter task schedule, progress, taskbar rendering, or dependencies. Ensure the `Aggregate` module is available in the EJ2 Gantt script bundle. For export, verify the chosen export type and templates separately; an aggregate rendered in the grid should not be assumed to become a task field or scheduling input.
 
 ---
 

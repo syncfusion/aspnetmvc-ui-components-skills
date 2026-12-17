@@ -11,6 +11,13 @@
   - [attachmentRemoved](#attachmentremoved)
   - [attachmentRemoving](#attachmentremoving)
   - [attachmentClick](#attachmentclick)
+- [Events of the New Features](#events-of-the-new-features)
+  - [budgetExceeded](#budgetexceeded)
+  - [voiceModeChange](#voicemodechange)
+  - [customConnectorAdd](#customconnectoradd)
+  - [assistEvent](#assistevent)
+  - [steerRequest](#steerrequest)
+  - [Feature events](#feature-events)
 
 ---
 
@@ -279,7 +286,8 @@ The following table describes the event arguments available on the `AttachmentRe
 | Argument | Type | Description |
 |---|---|---|
 | `cancel` | `boolean` | Defines whether the current action can be prevented. |
-| `currentRequest` | `XMLHttpRequest` | Returns the `XMLHttpRequest` instance that is associated with the remove action. |
+| `attachment` | Attachment | Returns the attachment selected for removal. |
+| `customHeaders` | `{ [key: string]: string }[]` | Defines the additional request headers that are sent with the remove action. |
 | `customFormData` | `{ [key: string]: Object }[]` | Defines the additional data with key and value pair format that will be submitted to the remove action. |
 | `event` | `MouseEvent \| TouchEvent \| KeyboardEventArgs` | Returns the original event arguments. |
 | `filesData` | `FileInfo[]` | Returns the list of files' details that will be removed. |
@@ -322,3 +330,75 @@ function attachmentClick(args) {
     // args.file — file details
 }
 ```
+
+---
+
+## Events of the New Features
+
+### budgetExceeded
+
+Fires when a token or cost limit is reached. `args.payload` carries `scope` (`response` or `conversation`), `kind`, `used` and `limit`. Set through `BudgetExceeded`.
+
+```razor
+@Html.EJS().AIAssistView("aiAssistView")
+    .BudgetExceeded("onBudgetExceeded")
+    .Render()
+```
+
+```javascript
+function onBudgetExceeded(args) {
+    console.log(args.payload.scope, args.payload.used, args.payload.limit);
+}
+```
+
+### voiceModeChange
+
+Fires when voice mode starts or ends. `args.payload.active` tells whether voice mode is active. Set through `VoiceModeChange`.
+
+```razor
+@Html.EJS().AIAssistView("aiAssistView")
+    .VoiceModeChange("onVoiceModeChange")
+    .Render()
+```
+
+### customConnectorAdd
+
+Fires when the user adds a remote MCP server (`AllowCustomConnectors`) and the provider has no `connect` method. `args.connectorName` and `args.url` hold what the user entered; `args.status` sets the listed status and `args.cancel` cancels the addition. Set through `CustomConnectorAdd`.
+
+```razor
+@Html.EJS().AIAssistView("aiAssistView")
+    .AllowCustomConnectors(true)
+    .CustomConnectorAdd("onCustomConnectorAdd")
+    .Render()
+```
+
+### assistEvent
+
+Fires for every runtime event. `args.eventName` is the runtime event name and `args.payload` carries its details. Set through `AssistEvent`.
+
+```razor
+@Html.EJS().AIAssistView("aiAssistView")
+    .AssistEvent("onAssistEvent")
+    .Render()
+```
+
+### steerRequest
+
+Fires when the user sends a message to the running response, only when a handler is set; otherwise the message is queued. `args.text` is the message and `args.messageId` the running assistant message. Set through `SteerRequest`.
+
+```razor
+@Html.EJS().AIAssistView("aiAssistView")
+    .SteerRequest("onSteerRequest")
+    .Render()
+```
+
+### Feature events
+
+The following events belong to other features and are described on their reference pages:
+
+- `viewChange`, `conversationForked`, `conversationChanged`, `conversationSave`, `conversationsCleared`: [Conversation history](conversation-history.md)
+- `agentModeChange`, `agentActivity`, `planChanged`: [Agent and model settings](agent-and-model-settings.md) and [Multi-agent activity](multi-agent-activity.md)
+- `checkpointRestore`, `diffDecision`: [Plans, checkpoints and tool-call controls](plans-checkpoints-tool-controls.md)
+- `toolApproval`, `questionAnswered`: [Human-in-the-loop approval](human-in-the-loop-approval.md)
+- `responseFeedback`: [Answer feedback](answer-feedback.md)
+- `mentionSelect`: [Connectors and skills](connectors-and-skills.md)

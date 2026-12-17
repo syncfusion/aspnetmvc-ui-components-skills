@@ -7,6 +7,7 @@
 - [QueryTaskbarInfo Event](#querytaskbarinfo-event)
 - [Connector Lines](#connector-lines)
 - [Data Markers / Indicators](#data-markers--indicators)
+- [Rollup Tasks](#rollup-tasks)
 - [Gripper Icons](#gripper-icons)
 
 ---
@@ -210,6 +211,25 @@ new GanttData
 ```
 
 Indicators appear as small icons on the chart at the specified date. Hovering shows the label as a tooltip.
+
+---
+
+## Rollup Tasks
+
+Rollups show selected child task schedules on their parent taskbar. Map the boolean source field with `TaskFields.IsRollup` and enable the Gantt-level `ShowRollups` property in the MVC helper:
+
+```cshtml
+@Html.EJS().Gantt("gantt")
+    .DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .TaskFields(tf => tf.Id("TaskId").Name("TaskName").StartDate("StartDate")
+        .EndDate("EndDate").Duration("Duration").Progress("Progress")
+        .ParentID("ParentId").IsRollup("IsRollup"))
+    .ShowRollups(true)
+    .EditSettings(es => es.AllowEditing(true).AllowTaskbarEditing(true))
+    .Render()
+```
+
+Only child records whose mapped value is `true` appear as rollups; other children remain on their own rows. Rollup display follows child schedule changes, including taskbar edits and drag-and-drop. Rollups remain visible when a normal parent is collapsed or expanded. When a parent is a MultiTaskbar parent and is collapsed, its rollups are not displayed; expand it to see them. Rollups summarize visibility only and do not replace child task data or scheduling.
 
 ---
 

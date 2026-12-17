@@ -1,6 +1,6 @@
 ---
 name: syncfusion-aspnetmvc-ai-assistview
-description: Implement the Syncfusion ASP.NET MVC AI AssistView component — a conversational AI chat interface with prompt/response rendering, prompt suggestions, mentions in the prompt editor, custom views, toolbar customization, file attachments, speech-to-text, telemetry tracking, AI backend integrations (Azure OpenAI, Gemini, Ollama, LiteLLM), generative UI with interactive tools, Chain of Thoughts reasoning visualization and text-to-speech audio playback. Use this skill when building AI chat UIs, integrating LLM backends, configuring assistant toolbars, customizing templates, rendering dynamic UI components, or handling voice input/output in ASP.NET MVC applications.
+description: Implement the Syncfusion ASP.NET MVC AI AssistView component — a conversational AI chat interface with prompt/response rendering, prompt suggestions, connectors and skills in the prompt editor, custom views, toolbar customization, file attachments, speech-to-text, response metrics, AI backend integrations (Azure OpenAI, Gemini, Ollama, LiteLLM), generative UI cards, forms and buttons (`GenerativeUi`, `UiTemplates`), reasoning summaries (`ShowReasoning`, `Reasoning`), text-to-speech audio playback, human-in-the-loop tool approval, permission modes, agent and plan modes, multi-agent activity, checkpoints, conversation history and split view, citations, quoted replies, prompt history recall, answer feedback, budgets and usage, connectors and skills, MCP servers, voice mode, math (KaTeX) and Mermaid diagrams, and file previews. Use this skill when building AI chat UIs, integrating LLM backends, configuring assistant toolbars, customizing templates, rendering dynamic UI components, or handling voice input/output in ASP.NET MVC applications.
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -29,7 +29,7 @@ A full-featured conversational AI interface component for ASP.NET MVC. Renders p
 - Rendering markdown responses
 - Prompt suggestions and suggestion headers
 - Prompter avatar icon (`PromptIconCss`)
-- Responder avatar icon (`ResponseIconCss`)
+- Assistant icon (`AssistantIcon`) and response avatar (`ShowResponseAvatar`)
 - Show/hide clear button (`ShowClearButton`)
 - Scroll-to-bottom indicator (`EnableScrollToBottom`)
 
@@ -60,22 +60,20 @@ A full-featured conversational AI interface component for ASP.NET MVC. Renders p
 
 ### Generative UI
 📄 **Read:** [references/generative-ui.md](references/generative-ui.md)
-- Register custom tools (`registerToolUI` method)
-- Define tool templates and handlers for interactive components
-- Add tools to AI responses via `blocks` property with `blockType: 'tool'`
-- Examples: weather cards, recipe builders, interactive forms
-- Configure AI system prompt for structured generative UI block responses
-- Dynamic tool rendering within conversation context
+- Enable generative UI with `GenerativeUi` (bool)
+- Register a template per UI spec type with `UiTemplates` (`{ [type]: string | Function }`)
+- Read UI specs (`title`, `body`, `facts`, `fields`, `actions`) from the run stream `ui` events
+- Track UI part status: `active`, `submitted`, `cancelled`
+- Handle card and form actions with the `UiAction` event
+- Configure AI system prompt for structured UI spec responses
 
-### Chain of Thoughts (Thinking)
+### Chain of Thought and Reasoning
 📄 **Read:** [references/chain-of-thoughts.md](references/chain-of-thoughts.md)
-- Visualize AI reasoning process with thinking blocks
-- Define reasoning stages with `blockType: 'thinking'` and `stages` array
-- Stage status options: `completed`, `inprogress`, `failed`
-- Add collapsible thinking headers and timeline visualization
-- Configure thinking block templates (`blockTemplate`, `itemTemplate`)
-- Support for inline context items with clickable badges
-- Ideal for extended reasoning models (Claude 3.5, GPT-o1, etc.)
+- Show the model's reasoning summary above answers with `ShowReasoning` (default `true`)
+- Make the model think before answering with `Reasoning` (`true` or a token budget)
+- Set the effort of reasoning models with `ReasoningEffort` (`minimal`, `low`, `medium`, `high`)
+- Pass the summary and duration to `addPromptResponse(response, isFinalUpdate, details)` with `reasoning` and `reasoningDurationMs`
+- Reasoning parts are `ReasoningPart` objects (`type: 'reasoning'`, `text`, `done`)
 
 ### Custom Views
 📄 **Read:** [references/custom-views.md](references/custom-views.md)
@@ -88,7 +86,7 @@ A full-featured conversational AI interface component for ASP.NET MVC. Renders p
 📄 **Read:** [references/file-attachments.md](references/file-attachments.md)
 - Enabling attachments (`EnableAttachments`)
 - Configuring `AttachmentSettings` (SaveUrl, RemoveUrl)
-- Restricting file types (`AllowedFileType`)
+- Restricting file types (`AllowedFileTypes`)
 - File size limit (`MaxFileSize`)
 - Maximum attachment count (`MaximumCount`)
 
@@ -115,27 +113,117 @@ A full-featured conversational AI interface component for ASP.NET MVC. Renders p
 - **Text-to-Speech (TTS)** (`TextToSpeechSettings`: language, speechPitch, speechRate, volume, voice; enable via `e-assist-audio` toolbar icon)
 - Streaming response pattern (character-by-character with `marked.js`)
 
-### Telemetry
-📄 **Read:** [references/telemetry.md](references/telemetry.md)
-- Enabling telemetry via `TelemetrySettings(new AIAssistViewTelemetrySettings { Enable = true })`
-- Built-in telemetry button in the response toolbar showing the response duration
-- Hover tooltip displaying the telemetry report for each response
-- Configuring captured metrics with the `Metrics` property (`status`, `duration`, `toolCalls`, `streamingChunks`, `model`, `inputTokens`, `outputTokens`, `totalTokens`, `reasoningTokens`, `cachedInputTokens`)
-- Customizing reports with the `BeforeReport` callback (modify, add custom attributes, or suppress)
-- Passing `TelemetryData` to `addPromptResponse` to merge model and token usage details
-- Adding domain-specific custom attributes via `customAttributes` on `TelemetryData`
-- Turn tracking, button state, tooltip display, duration formatting, total-token computation, and regenerate flow behavior
+### Response Metrics
+📄 **Read:** [references/response-metrics.md](references/response-metrics.md)
+- Showing the duration button and response details dialog with `ShowResponseMetrics` (default `true`)
+- Passing `usage` and `timing` in the `details` argument of `addPromptResponse`
+- Default behavior, edge cases and best practices for answer metrics
 
-### Mentions
-📄 **Read:** [references/mentions.md](references/mentions.md)
-- Enabling mentions in the prompt editor using the `Mentions` property (array of mention settings)
-- Mention trigger character with `MentionChar` (e.g., `@`, `/`) and `ShowMentionChar` toggle for selected mentions
-- Data source configuration with `DataSource` (local collection or `DataManager` for remote data)
-- Field mappings via `Fields` for display text and unique value
-- Filtering suggestions with `Query`, `FilterType` (`Contains`, `StartsWith`, `EndsWith`), and `Highlight` properties
-- Popup dimensions using `PopupWidth` and `PopupHeight`
-- Customization with `DisplayTemplate`, `ItemTemplate`, and `NoRecordsTemplate`
-- Handling selection via the `MentionSelect` event with `args.itemData`
+### Human-in-the-Loop Approval
+📄 **Read:** [references/human-in-the-loop-approval.md](references/human-in-the-loop-approval.md)
+- Permission mode button (`EnablePermissionMode`) and tool approval (`ToolApproval`)
+- Editing tool arguments before approval (`AllowToolArgumentEditing`)
+- Clarifying questions (`AskUser`, `QuestionAnswered`)
+
+### Tool Activity Display
+📄 **Read:** [references/tool-activity-display.md](references/tool-activity-display.md)
+- Showing or hiding tool-call cards (`ShowToolCalls`)
+- Running a tool inside a response (`executeTool`)
+
+### Multi-Agent Activity
+📄 **Read:** [references/multi-agent-activity.md](references/multi-agent-activity.md)
+- Defining agents for multi-agent responses (`Agents`: `id`, `name`, `glyph`, `color`)
+- Handing off between agents with `args.responseWriter.setResponseAgent`
+- Tracking agent runs with `AgentActivity`
+
+### Agent, Plan and Ask Modes
+📄 **Read:** [references/agent-plan-ask-modes.md](references/agent-plan-ask-modes.md)
+- Mode button with `AgentModeSettings.Enable` and `SelectedMode` (`Agent`, `Ask`, `Plan`)
+- Custom agents (`AgentModeSettings.CustomAgents`)
+- Tracking mode changes with `AgentModeChange`
+
+### Plans, Checkpoints and Tool-Call Controls
+📄 **Read:** [references/plans-checkpoints-tool-controls.md](references/plans-checkpoints-tool-controls.md)
+- Agent plans (`Planning`, `ShowPlanProgress`, `PlanChanged`)
+- Checkpoints and restore (`ShowCheckpoints`, `RestoreCheckpoint`, `CheckpointRestore`)
+- Reviewing proposed changes with `DiffDecision`
+
+### Auto and Bypass Modes
+📄 **Read:** [references/auto-bypass-modes.md](references/auto-bypass-modes.md)
+- Permission modes `Manual`, `Auto` and `Bypass` and what each one runs without asking
+
+### Conversation History
+📄 **Read:** [references/conversation-history.md](references/conversation-history.md)
+- History panel (`ShowConversationHistory`, `ConversationHistory`, `ActiveConversationId`)
+- Conversation methods and events (`CreateConversation`, `ConversationChanged`, `ConversationSave`)
+- Storage with `ConversationStorage` and `PersistenceAdapter`
+- Branching (`ForkConversation`, `GetBranches`) and export (`ExportConversation`)
+
+### Split View
+📄 **Read:** [references/split-view.md](references/split-view.md)
+- Opening two conversations side by side from the history panel
+- Pane limit and view changes (`ViewChange`)
+
+### Sources and Citations
+📄 **Read:** [references/sources-and-citations.md](references/sources-and-citations.md)
+- Adding sources to a response (`Title`, `Url`, `Domain`, `Index`)
+- Citation chips and `ShowCitations`
+- External link confirmation (`ConfirmExternalLinks`, `TrustedLinkDomains`)
+
+### Quote Selected Text
+📄 **Read:** [references/quote-selected-text.md](references/quote-selected-text.md)
+- Quoting text from a response and sending it with the prompt
+- Setting the quote from code with `SetQuotedText`
+
+### Prompt History Recall
+📄 **Read:** [references/prompt-history-recall.md](references/prompt-history-recall.md)
+- Recalling earlier prompts with Up and Down in the prompt input
+
+### Answer Feedback
+📄 **Read:** [references/answer-feedback.md](references/answer-feedback.md)
+- Like and dislike buttons (`EnableFeedback`)
+- Stored feedback fields and the `ResponseFeedback` event
+
+### Smart Auto-Scroll
+📄 **Read:** [references/smart-auto-scroll.md](references/smart-auto-scroll.md)
+- Following a streaming response and pausing when the user scrolls up
+- Scroll-to-bottom button (`EnableScrollToBottom`) and `ScrollToBottom`
+
+### Math Equations
+📄 **Read:** [references/math-equations.md](references/math-equations.md)
+- LaTeX syntax rendered with KaTeX
+- Loader function with `LibraryLoaders.katex`
+
+### Mermaid Diagrams
+📄 **Read:** [references/mermaid-diagrams.md](references/mermaid-diagrams.md)
+- Mermaid code blocks rendered as diagram cards
+- Loader function with `LibraryLoaders.mermaid`
+
+### Agent and Model Settings
+📄 **Read:** [references/agent-and-model-settings.md](references/agent-and-model-settings.md)
+- Model picker (`Models`, `SelectedModel`, `ModelChange`)
+- Context window indicator (`ContextWindowSettings`)
+- Model capabilities (`ReasoningEffort`, `ShowReasoning`, `WebSearch`, `MaxTokens`)
+
+### File Preview
+📄 **Read:** [references/file-preview.md](references/file-preview.md)
+- File cards and the preview pane by file type
+- Adding a generated file with `addResponseFile`
+
+### Budgets and Usage
+📄 **Read:** [references/budgets-and-usage.md](references/budgets-and-usage.md)
+- Token and cost limits (`BudgetSettings`) and `BudgetExceeded`
+- Conversation usage (`getConversationUsage`) and response metrics
+
+### Connectors and Skills
+📄 **Read:** [references/connectors-and-skills.md](references/connectors-and-skills.md)
+- Connectors, skills and composer tools
+- Remote MCP servers and custom connectors (`AllowCustomConnectors`)
+
+### Voice Mode
+📄 **Read:** [references/voice-mode.md](references/voice-mode.md)
+- Live voice conversation with `VoiceSettings` and `StartVoiceMode` / `StopVoiceMode`
+- Tracking with `VoiceModeChange`
 
 ---
 
@@ -146,15 +234,16 @@ A full-featured conversational AI interface component for ASP.NET MVC. Renders p
 @using Newtonsoft.Json
 
 @{
-    var suggestions = new string[] {
-        "How do I prioritize my tasks?",
-        "How can I improve my time management skills?"
+    var suggestions = new List<StarterPrompt>
+    {
+        new StarterPrompt { Label = "Prioritize tasks", Prompt = "How do I prioritize my tasks?" },
+        new StarterPrompt { Label = "Time management", Prompt = "How can I improve my time management skills?" }
     };
     var prompts = new[]
     {
         new { prompt = "How do I prioritize my tasks?",
               response = "Prioritize tasks by urgency and impact: tackle high-impact tasks first, delegate when possible, and break large tasks into smaller steps.",
-              suggestionData = new List<string>() }
+              suggestions = new List<string>() }
     };
     var promptsJson = Html.Raw(JsonConvert.SerializeObject(prompts));
 }
@@ -235,10 +324,14 @@ function toolbarItemClicked(args) {
 | `Prompt` | string | Pre-set prompt text |
 | `PromptPlaceholder` | string | Textarea placeholder (default: "Type prompt for assistance...") |
 | `Prompts` | collection | Pre-loaded prompt/response data; supports `regeneratedResponses` for alternative responses |
-| `PromptSuggestions` | string[] | Suggestion chips shown to user |
+| `PromptSuggestions` | `List<StarterPrompt>` | Suggestion chips shown to user (`Label` = chip text, `Prompt` = text sent) |
+| `GenerativeUi` | bool | Lets the model show cards, forms and buttons (default: `null`, uses the provider option) ([Generative UI](references/generative-ui.md)) |
+| `UiTemplates` | object | Template per UI spec type, `{ [type]: string \| Function }` ([Generative UI](references/generative-ui.md)) |
+| `Reasoning` / `ShowReasoning` | bool or int / bool | Thinking `true` or token budget; shows the reasoning summary (default: `ShowReasoning` `true`) ([Chain of Thought and Reasoning](references/chain-of-thoughts.md)) |
 | `PromptSuggestionsHeader` | string | Header above suggestion chips |
 | `PromptIconCss` | string | CSS class for prompter avatar |
-| `ResponseIconCss` | string | CSS class for responder avatar (default: `e-assistview-icon`) |
+| `AssistantIcon` | string | Assistant icon: an image URL or icon CSS classes; empty shows the default icon |
+| `ShowResponseAvatar` | bool | Shows or hides the avatar next to each response (default: `true`) |
 | `ShowClearButton` | bool | Show clear button in textarea (default: false) |
 | `EnableScrollToBottom` | bool | Show scroll-to-bottom icon (default: true) |
 | `Width` / `Height` | string | Control dimensions (default: 100%) |
@@ -247,10 +340,31 @@ function toolbarItemClicked(args) {
 | `EnableAttachments` | bool | Enable file attachment button (default: false) |
 | `ResponseToolbarSettings.Items` | collection | Response toolbar buttons; can include `e-assist-regenerate` (regenerate) and `e-assist-audio` (text-to-speech) |
 | `TextToSpeechSettings` | object | Configure TTS behavior: `Language`, `SpeechPitch`, `SpeechRate`, `Volume`, `Voice` |
-| `TelemetrySettings` | object | Configure telemetry tracking: `Enable`, `Metrics`, `BeforeReport`; hover tooltip in response toolbar shows the captured report |
-| `Mentions` | collection | Array of mention settings with `MentionChar`, `DataSource`, `Fields`, `Query`, `FilterType`, `Highlight`, `ShowMentionChar`, `PopupWidth`, `PopupHeight`, `DisplayTemplate`, `ItemTemplate`, `NoRecordsTemplate` |
-| `BlockTemplate` | string | Custom template for thinking/tool blocks (generative UI and Chain of Thoughts) |
-| `ItemTemplate` | string | Custom template for thinking block stages in timeline |
+| `ShowResponseMetrics` | bool | Shows the duration button and response details (usage and timing) under each answer; default `true` ([Response Metrics](references/response-metrics.md)) |
+| `AssistantIcon` / `ShowResponseAvatar` | string / bool | Assistant icon (URL or icon CSS classes) and the response avatar toggle ([Configuration](references/assist-view-config.md)) |
+| `Models` / `SelectedModel` | collection / string | Model picker options and the selected model id ([Agent and Model Settings](references/agent-and-model-settings.md)) |
+| `AgentModeSettings` | object | Mode button (`Enable`), `SelectedMode`, `CustomAgents` ([Agent, Plan and Ask Modes](references/agent-plan-ask-modes.md)) |
+| `Agents` | collection | Agents of multi-agent responses ([Multi-Agent Activity](references/multi-agent-activity.md)) |
+| `Planning` / `ShowPlanProgress` | object / bool | Agent plans and plan progress ([Plans, Checkpoints and Tool-Call Controls](references/plans-checkpoints-tool-controls.md)) |
+| `ShowToolCalls` / `AllowToolArgumentEditing` | bool | Tool-call cards and argument editing ([Tool Activity Display](references/tool-activity-display.md)) |
+| `ShowCheckpoints` | bool | Checkpoints and `/rewind` (default: false) ([Plans, Checkpoints and Tool-Call Controls](references/plans-checkpoints-tool-controls.md)) |
+| `EnablePermissionMode` | bool | Permission mode button, default `Manual` (default: false) ([Auto and Bypass Modes](references/auto-bypass-modes.md)) |
+| `AskUser` | object | Clarifying question support; `null` uses the provider option ([Human-in-the-Loop Approval](references/human-in-the-loop-approval.md)) |
+| `BudgetSettings` | object | Token and cost limits: `MaxResponseTokens`, `MaxResponseCost`, `MaxConversationTokens`, `MaxConversationCost`, `WarnAt`, `Currency` ([Budgets and Usage](references/budgets-and-usage.md)) |
+| `ShowResponseMetrics` | bool | Duration and token usage under responses (default: true) ([Budgets and Usage](references/budgets-and-usage.md)) |
+| `VoiceSettings` | object | Voice mode (`Enable`, `Language`, `SpeechRate`, `SilenceTimeout`, `AllowBargeIn`) ([Voice Mode](references/voice-mode.md)) |
+| `ShowConversationHistory` | bool | Conversation history panel (default: false) ([Conversation History](references/conversation-history.md)) |
+| `ConversationHistory` / `ActiveConversationId` | collection / string | Earlier conversations and the open conversation id ([Conversation History](references/conversation-history.md)) |
+| `ConversationStorage` | enum | `Memory`, `LocalStorage` or `Auto` (default: `Auto`) ([Conversation History](references/conversation-history.md)) |
+| `PersistenceAdapter` | object | Own storage for conversations; overrides `ConversationStorage` ([Conversation History](references/conversation-history.md)) |
+| `AllowConversationBranching` / `AllowConversationExport` / `AllowTemporaryChat` | bool | Branching, export and temporary chat (default: true) ([Conversation History](references/conversation-history.md)) |
+| `ShowCitations` / `ConfirmExternalLinks` / `TrustedLinkDomains` | bool / bool / array | Citation chips and external link confirmation ([Sources and Citations](references/sources-and-citations.md)) |
+| `Connectors` / `Skills` / `ComposerTools` / `McpServers` | collection | Connectors, skills, composer toggles and remote MCP servers ([Connectors and Skills](references/connectors-and-skills.md)) |
+| `AllowCustomConnectors` | bool | Users add remote MCP servers (default: false) ([Connectors and Skills](references/connectors-and-skills.md)) |
+| `EnableFeedback` | bool | Like and dislike buttons on responses (default: true) ([Answer Feedback](references/answer-feedback.md)) |
+| `LibraryLoaders` | object | Loaders for `katex` and `mermaid` ([Math Equations](references/math-equations.md), [Mermaid Diagrams](references/mermaid-diagrams.md)) |
+| `ReasoningEffort` / `ShowReasoning` / `WebSearch` / `ImageGeneration` / `MaxTokens` / `MaxToolRounds` / `TopK` | mixed | Model capabilities; `null` uses the provider option ([Agent and Model Settings](references/agent-and-model-settings.md)) |
+| `ContextWindowSettings` | object | Context window indicator: `Enable`, `DefaultContextWindow`, `WarningThreshold`, `NearFullThreshold` ([Agent and Model Settings](references/agent-and-model-settings.md)) |
 
 ## Key Events
 
@@ -264,6 +378,20 @@ function toolbarItemClicked(args) {
 | `AttachmentUploadFailure` | File upload failed |
 | `AttachmentRemoved` | Attachment removed |
 | `AttachmentRemoving` | Attachment is being removed (pre-removal hook) |
+| `ToolApproval` | User decides on a tool call ([Human-in-the-Loop Approval](references/human-in-the-loop-approval.md)) |
+| `QuestionAnswered` | User answers or skips a clarifying question ([Human-in-the-Loop Approval](references/human-in-the-loop-approval.md)) |
+| `AgentModeChange` / `AgentActivity` | Mode selected; agent run or hand-off ([Agent, Plan and Ask Modes](references/agent-plan-ask-modes.md), [Multi-Agent Activity](references/multi-agent-activity.md)) |
+| `PlanChanged` | Plan created, updated, approved, edited or rejected ([Plans, Checkpoints and Tool-Call Controls](references/plans-checkpoints-tool-controls.md)) |
+| `CheckpointRestore` / `DiffDecision` | Checkpoint restore (cancelable); diff accepted or rejected ([Plans, Checkpoints and Tool-Call Controls](references/plans-checkpoints-tool-controls.md)) |
+| `BudgetExceeded` | Token or cost limit reached ([Budgets and Usage](references/budgets-and-usage.md)) |
+| `ModelChange` | Model changed ([Agent and Model Settings](references/agent-and-model-settings.md)) |
+| `ViewChange` / `ConversationChanged` / `ConversationSave` / `ConversationsCleared` / `ConversationForked` | Conversation and view changes ([Conversation History](references/conversation-history.md)) |
+| `MentionSelect` | Connector or skill selected ([Connectors and Skills](references/connectors-and-skills.md)) |
+| `CustomConnectorAdd` | User adds a custom MCP connector ([Connectors and Skills](references/connectors-and-skills.md)) |
+| `ResponseFeedback` | User rates a response ([Answer Feedback](references/answer-feedback.md)) |
+| `VoiceModeChange` | Voice mode starts or ends ([Voice Mode](references/voice-mode.md)) |
+| `AssistEvent` | Every runtime event, including `renderError` for KaTeX and Mermaid ([Math Equations](references/math-equations.md)) |
+| `SteerRequest` | Message sent to a running response, when handled ([Assist View Configuration](references/assist-view-config.md)) |
 
 ## Key Methods
 
@@ -273,3 +401,12 @@ function toolbarItemClicked(args) {
 | `assistObj.addPromptResponse({prompt, response})` | Add new prompt+response pair |
 | `assistObj.executePrompt('text')` | Programmatically submit a prompt |
 | `assistObj.scrollToBottom()` | Scroll conversation to bottom |
+| `assistObj.restoreCheckpoint(id)` | Restore a checkpoint of the open conversation |
+| `assistObj.executeTool(...)` | Run a tool from `Tools` inside the running response |
+| `assistObj.setQuotedText(text, sourceMessageId)` | Set the quote in the prompt (`null` clears) ([Quote Selected Text](references/quote-selected-text.md)) |
+| `assistObj.addResponseFile({name, size, mimeType, url})` | Add a file card to the running response ([File Preview](references/file-preview.md)) |
+| `assistObj.getConversationUsage()` | Usage of the open conversation ([Budgets and Usage](references/budgets-and-usage.md)) |
+| `assistObj.startVoiceMode()` / `stopVoiceMode()` | Start or end a voice conversation ([Voice Mode](references/voice-mode.md)) |
+| `assistObj.createConversation()` / `selectConversation(id)` / `deleteConversation(id)` / `deleteAllConversations()` | Conversation management ([Conversation History](references/conversation-history.md)) |
+| `assistObj.forkConversation()` / `getBranches()` / `openBranchList()` / `exportConversation()` | Branching and export ([Conversation History](references/conversation-history.md)) |
+| `assistObj.clearQueue()` | Remove queued messages of the open conversation ([Assist View Configuration](references/assist-view-config.md)) |

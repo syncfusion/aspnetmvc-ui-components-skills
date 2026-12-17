@@ -2,6 +2,8 @@
 
 ## Table of Contents
 - [Timeline Overview](#timeline-overview)
+- [S-Curve Analysis](#s-curve-analysis)
+- [Progress Line](#progress-line)
 - [Timeline View Modes](#timeline-view-modes)
 - [Timeline Tier Configuration](#timeline-tier-configuration)
 - [Combining Timeline Cells](#combining-timeline-cells)
@@ -19,6 +21,50 @@
 - [Custom Zooming Levels](#custom-zooming-levels)
 - [Event Markers](#event-markers)
 - [Holidays](#holidays)
+
+---
+
+## S-Curve Analysis
+
+`SCurveSettings` overlays cumulative project performance on the timeline. `Visible` enables rendering, and `DataSet` selects one or both supported series: `Progress` (cumulative earned progress) and `Duration` (cumulative scheduled duration). Each dataset can specify its `Field` and `Color`.
+
+```cshtml
+@Html.EJS().Gantt("gantt")
+    .DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .TaskFields(tf => tf.Id("TaskId").Name("TaskName").StartDate("StartDate")
+        .Duration("Duration").Progress("Progress").Child("SubTasks"))
+    .SCurveSettings(new Syncfusion.EJ2.Gantt.GanttSCurveSettings
+    {
+        Visible = true,
+        DataSet = new List<Syncfusion.EJ2.Gantt.GanttSCurveData>
+        {
+            new Syncfusion.EJ2.Gantt.GanttSCurveData
+                { Field = Syncfusion.EJ2.Gantt.SCurveField.Progress, Color = "#4CAF50" },
+            new Syncfusion.EJ2.Gantt.GanttSCurveData
+                { Field = Syncfusion.EJ2.Gantt.SCurveField.Duration, Color = "#2196F3" }
+        }
+    })
+    .Render()
+```
+
+Calculations use scheduled child tasks with valid start dates and durations; provide `Progress` values for the progress dataset. A point tooltip can be customized with `TooltipSettings.SCurve(...)`; its template context includes `field`, `name`, `date`, `percentage`, and `value` (the cumulative duration value, available for the Duration dataset). S-Curve rendering is unsupported with `LoadChildOnDemand`, because the complete task set is not available for calculation. This is a chart overlay, separate from taskbar labels and the progress line.
+
+---
+
+## Progress Line
+
+`ProgressLine` draws a project-status line across chart rows by comparing task progress with a status date. Configure `StatusDate`; optionally set `LineColor` and `LineWidth` (pixels):
+
+```cshtml
+@Html.EJS().Gantt("gantt")
+    .DataSource((IEnumerable<object>)ViewBag.DataSource)
+    .TaskFields(tf => tf.Id("TaskId").Name("TaskName").StartDate("StartDate")
+        .Duration("Duration").Progress("Progress").Child("SubTasks"))
+    .ProgressLine(pl => pl.StatusDate("06/16/2026").LineColor("#e53935").LineWidth(2))
+    .Render()
+```
+
+The line is recalculated when task progress, task data, or timeline settings change. With virtualization, it is recalculated as rows scroll so it remains aligned with the visible tasks. The status date is a visual reference; it does not change task dates, dependencies, or progress values. Keep it in the same date/time convention as the task schedule.
 
 ---
 

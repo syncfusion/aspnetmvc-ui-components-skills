@@ -1,6 +1,6 @@
 ---
 name: syncfusion-aspnetmvc-gantt-chart
-description: Implement Syncfusion ASP.NET MVC Gantt Chart component (EJ2) for project management and task scheduling. Use this when working with Gantt charts, project timelines, task dependencies, or resource allocation in ASP.NET MVC applications using @Html.EJS().Gantt() Razor helpers. Covers data binding, task management, editing, filtering, sorting, export, timeline customization, events, and public methods.
+description: Implement Syncfusion ASP.NET MVC Gantt Chart component (EJ2) for project management and task scheduling. Use this when working with Gantt charts, project timelines, task dependencies, or resource allocation in ASP.NET MVC applications using @Html.EJS().Gantt() Razor helpers. Covers data binding, task management, editing, filtering, sorting, export, timeline analytics, calendar recurrence, virtualization, and public methods.
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -21,10 +21,14 @@ Use this skill when you need to:
 - Assign and display resources on tasks
 - Filter, sort, search, or select rows/cells
 - Export to Excel, CSV, or PDF
+- Export schedules to ICS with `AllowIcsExport` and `icsExport()` options
+- Export schedules to iCalendar (ICS)
 - Customize the timeline, taskbars, labels, tooltips, holidays, event markers and data markers/indicators
+- Display S-Curves, progress lines, rollups, and multiple baselines
+- Configure stacked headers, aggregate columns, segmented tooltips, and task copy/paste
 - Configure task scheduling modes (Auto/Manual/Custom)
-- Configure project and task calendars, working time, holidays, and calendar exceptions
-- Enable undo/redo, state persistence, virtual scrolling, or critical path
+- Configure project and inherited task calendars, recurring holidays/exceptions, and non-working-time highlighting
+- Enable undo/redo, state persistence, row/DOM/timeline virtualization, or critical path
 - Scroll the component, configure row height, or drag-and-drop rows
 - Set timezone or localise the UI for different cultures and RTL languages
 - Handle events (`ActionBegin`, `ActionComplete`, `CellEdit`) or call public methods programmatically
@@ -56,6 +60,8 @@ Use this skill when you need to:
 - Checkbox column, frozen columns
 - Column reordering, resizing, spanning
 - Responsive columns, WBS column, column menu
+- Stacked headers with nested child columns
+- Aggregate columns (`Sum`, `Average`, `Min`, `Max`, `Count`, and custom calculations)
 
 ### Managing Tasks (Editing)
 📄 **Read:** [references/managing-tasks.md](references/managing-tasks.md)
@@ -64,6 +70,7 @@ Use this skill when you need to:
 - Adding and deleting tasks
 - Indent / outdent tasks
 - Splitting and merging tasks
+- Copy/paste selected rows with `AllowTaskCopyPaste`; keyboard-only and requires row selection plus `AllowAdding`
 - Customize Dependency, Segments, Resources tabs in the edit/add dialog using `AdditionalParams`
 - Customize Notes tab (RTE) in the edit/add dialog using `AdditionalParams` (for example `inlineMode`)
 - Server-side CRUD persistence
@@ -81,6 +88,7 @@ Use this skill when you need to:
 - Mapping `Dependency` field in data source
 - **Allowed dependency types** — restrict dependency parsing, creation, and editing through `AllowedDependencyTypes`
 - Predecessor offset with duration units
+- Dependency connector rendering across virtualized row windows using the normal mapped predecessor field
 - Dependency editing via mouse drag
 - Validation, error handling, parent dependencies
 
@@ -113,12 +121,14 @@ Use this skill when you need to:
 - Custom timeline units and formats
 - Timeline template
 - Infinite timeline scrolling (`EnableInfiniteTimelineScroll`)
+- Cumulative progress/duration S-Curves (`SCurveSettings`) and status-date progress line (`ProgressLine`)
 
 ### Task Scheduling
 📄 **Read:** [references/task-scheduling.md](references/task-scheduling.md)
 - Auto, Manual, Custom scheduling modes (`TaskMode`)
 - Duration units (Day, Hour, Minute, Week, Month), including `DaysPerWeek` and `DaysPerMonth` conversions
 - Unscheduled tasks
+- Inactive tasks (`TaskFields.InactiveState`), checkbox/edit-dialog support, and their hierarchy/dependency effects
 - Task constraints (ALAP, ASAP, FNLT, SNLT, MSO, MFO)
 
 ### Calendar Settings
@@ -127,6 +137,8 @@ Use this skill when you need to:
 - Map task calendars with `TaskFields.CalendarId` and `CalendarSettings.TaskCalendars`
 - Define working time, holidays, and date-specific exceptions
 - Understand calendar precedence and its effect on duration, weekends, and dependencies
+- Inherit task-calendar settings with `ParentId`; repeat holidays/exceptions with `Recurrence`
+- Highlight project and task calendar non-working ranges with `HighlightProjectNonWorkingTime` and `HighlightTaskNonWorkingTime`
 
 ### Baseline
 📄 **Read:** [references/baseline.md](references/baseline.md)
@@ -134,7 +146,7 @@ Use this skill when you need to:
 - Enable baseline with `RenderBaseline(true)`
 - Customize baseline color and CSS styling
 - Baseline templates for custom rendering
-- Multiple baseline rendering using task-specific fields
+- Multiple baseline rendering from custom fields through `BaselineTemplate` (the built-in mapping renders one baseline)
 - Baseline milestones and advanced visualization
 
 ### Selection
@@ -209,6 +221,7 @@ Use this skill when you need to:
 - Progress bar customization and connector line configuration
 - Data markers / indicators (per-task symbols with tooltip labels)
 - Segment taskbars (split tasks) rendering
+- Rollup child taskbars using `TaskFields.IsRollup` and `.ShowRollups(true)`
 - `QueryTaskbarInfo` event for per-task styling
 
 ### Labels and Tooltips
@@ -217,6 +230,7 @@ Use this skill when you need to:
 - Taskbar tooltip customization via `TooltipSettings`
 - Connector line and baseline tooltips
 - `BeforeTooltipRender` event
+- Segment-specific taskbar hover tooltips with `TooltipSettings.ShowSegmentTooltip(true)` (requires mapped segments and `ShowTooltip(true)`)
 
 ### Event Markers
 📄 **Read:** [references/event-markers.md](references/event-markers.md)
@@ -257,6 +271,7 @@ Use this skill when you need to:
 ### Virtual Scroll
 📄 **Read:** [references/virtual-scroll.md](references/virtual-scroll.md)
 - Enable row virtualization with `EnableVirtualization(true)`
+- Enable DOM row virtualization with `EnableDomVirtualization(true)`; tune nearby rendered rows with `DomVirtualizationSettings.RowBuffer`
 - Enable timeline virtualization with `EnableTimelineVirtualization(true)`
 - Performance characteristics and known limitations
 
@@ -292,6 +307,50 @@ Use this skill when you need to:
 - Search: `search(keyword)` — programmatic search across displayed columns
 - Selection: `selectCells()` — programmatically select one or more cells
 - Lifecycle: `refresh()`, `dataBind()`, `addEventListener()`, `removeEventListener()`
+
+## Feature-Specific Guidance
+
+### Task Non-Working Highlight
+Use `HighlightProjectNonWorkingTime` for project-calendar non-working periods and `HighlightTaskNonWorkingTime` for non-working intervals from calendars assigned through `TaskFields.CalendarId`. These settings affect timeline highlighting, not scheduling rules. See [calendar-settings.md](references/calendar-settings.md).
+
+### Cross-Page Dependency Rendering
+For dependencies whose tasks fall into different virtualized row windows, map `TaskFields.Id` and `TaskFields.Dependency` normally and enable row or DOM virtualization as needed. No separate cross-page predecessor field is required; connector rendering uses the virtualized rows and current viewport. See [task-dependency.md](references/task-dependency.md) and [virtual-scroll.md](references/virtual-scroll.md).
+
+### S-Curve
+Configure `SCurveSettings.Visible` and `DataSet` for cumulative `Progress` and/or `Duration` overlays. S-Curve calculation requires scheduled child tasks with valid start dates and durations; `LoadChildOnDemand` is unsupported. See [timeline.md](references/timeline.md).
+
+### Recurrence and Task Calendar Inheritance
+Use calendar `Recurrence` on holidays/exceptions for daily, weekly, monthly, or yearly rules. Set a task calendar's `ParentId` to inherit undefined settings from its calendar ancestors; task calendars do not merge fixed project holidays/exceptions. See [calendar-settings.md](references/calendar-settings.md).
+
+### Rollup Support
+Map a boolean task field with `TaskFields.IsRollup` and set `.ShowRollups(true)` to show selected child schedules on the parent taskbar. Child schedule edits update rollups; collapsed MultiTaskbar parents do not display them. See [taskbar.md](references/taskbar.md).
+
+### Inactive Task Support
+Inject the `InactiveTask` module and map the boolean field with `TaskFields.InactiveState`. Use the mapped checkbox or edit dialog to change state in MVC. Inactive tasks remain visible but are excluded from predecessor scheduling, parent date/work roll-up, and critical-path calculations; links are retained. See [task-scheduling.md](references/task-scheduling.md).
+
+### Copy-Paste Support
+Set `AllowTaskCopyPaste(true)`, enable row selection, and allow adding. Ctrl/Command+C and Ctrl/Command+V copy selected tasks (including children) and paste below a selected row; cell mode, toolbar, and touch workflows are unsupported. See [managing-tasks.md](references/managing-tasks.md).
+
+### Stacked Header Support
+Nest child column definitions under parent `HeaderText` entries in `Columns`. Child columns retain their sorting, filtering, resizing, editing, and visibility settings; stacked groups affect the TreeGrid header, not timeline tiers. See [columns.md](references/columns.md).
+
+### Multiple Baseline Support
+The built-in mapping renders one baseline. Render additional task-specific baseline fields through `BaselineTemplate`; the template owns positioning and styling for each extra bar. See [baseline.md](references/baseline.md).
+
+### ICS Export Support
+Enable `.AllowIcsExport(true)`, add the `"IcsExport"` toolbar command, and call `icsExport()` with options such as `fileName`, `includeSummaryTasks`, `includeMilestones`, `includeUnscheduledTasks`, and `timezone`. See [export.md](references/export.md).
+
+### Aggregate Column Support
+Configure `.Aggregates(...)` with `Sum`, `Average`, `Min`, `Max`, `Count`, or a custom aggregate. `ShowChildSummary` controls summary-row results; aggregates summarize data and do not drive task scheduling. See [columns.md](references/columns.md).
+
+### Progress Line Visualization
+Set `.ProgressLine(pl => pl.StatusDate(...))` and optionally `LineColor` and `LineWidth` to compare progress against a status date. The line is a visualization and does not change task dates or dependency links. See [timeline.md](references/timeline.md).
+
+### Segmented Tooltip
+For split tasks, enable `TooltipSettings.ShowTooltip(true)` and `ShowSegmentTooltip(true)`. Hovering a segment shows segment-specific information; gaps show task-level information. See [labels-and-tooltips.md](references/labels-and-tooltips.md).
+
+### DOM Virtualization
+Enable `.EnableDomVirtualization(true)` to limit row DOM elements and tune `DomVirtualizationSettings.RowBuffer` (default `20`). Use pixel height for virtual scrolling; cell-based selection is unsupported. See [virtual-scroll.md](references/virtual-scroll.md).
 
 ## Quick Start Example
 

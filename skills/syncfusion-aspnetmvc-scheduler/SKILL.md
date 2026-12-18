@@ -1,6 +1,6 @@
 ---
 name: syncfusion-aspnetmvc-scheduler
-description: Guide for implementing Syncfusion ASP.NET MVC Scheduler component. Use this skill whenever users need to create scheduling interfaces, calendar views, event management systems, appointment booking, resource scheduling, timeline views, recurring events, drag-drop calendars, or any time-based data visualization. Covers setup, data binding, views configuration, CRUD operations, resources, customization, and integration with remote services.
+description: Guide for implementing Syncfusion ASP.NET MVC Scheduler component. Use this skill whenever users need to create scheduling interfaces, calendar views, event management systems, appointment booking, resource scheduling, timeline views, recurring events, drag-drop calendars, or any time-based data visualization. Covers setup, data binding, views configuration, CRUD operations, resources, customization, and integration with remote services. Also covers event spacing, event placement (Exact or Slot), fixed (pinned) resource rows, summary rows and columns with group summary, timeline zoom levels, undo and redo, scroll tracker with partner Schedulers, and drag restriction.
 metadata:
   author: "Syncfusion Inc"
   version: "34.1.29"
@@ -40,6 +40,14 @@ The Scheduler component provides:
 - **Export**: Excel, PDF, ICS (iCalendar) formats
 - **Event Buffer**: Configurable pre/post buffer times around appointments with custom templates and overlap detection
 - **Custom Current Time Indicator**: Fully configurable current time indicator with label, previous date support, and layering options
+- **Event Spacing**: Gap, leading, and trailing space between events and tracks, per Scheduler or per view
+- **Event Placement**: Exact or Slot placement of events in timeline and Month views
+- **Fixed Rows**: Pinned resource rows at the top of timeline views, with user pin and unpin
+- **Summary Rows and Columns**: Totals in a summary row, a summary column, and group summary cells
+- **Timeline Zoom**: Zoom levels for timeline views, selected by key
+- **Undo and Redo**: Reverse event changes with the UndoRedo history and keyboard shortcuts
+- **Scroll Tracker**: Read and set scroll positions, scroll to a target, and keep two Schedulers in step
+- **Drag Restriction**: Move an event in time only, or across resources only
 
 ---
 
@@ -109,6 +117,58 @@ The Scheduler component provides:
 - `CurrentTimeIndicatorSettings` options: `ShowTime`, `ShowPreviousDates`, `OnTop`
 - Supported views (Day, Week, WorkWeek, TimelineDay, TimelineWeek, TimelineWorkWeek)
 - Limitations and best practices
+
+### Event Spacing
+📄 **Read:** [references/event-spacing.md](references/event-spacing.md)
+- Set `Gap`, `LeadingSpace`, and `TrailingSpace` with `.EventSpacing(...)` on the Scheduler
+- Override the values for one view with `EventSpacing(...)` inside `view.Option(...)`
+- Know which views apply spacing. Agenda, Year, and Month Agenda ignore it.
+- Use Event Buffer, not spacing, to reserve time that must take part in conflict detection
+
+### Event Placement
+📄 **Read:** [references/event-placement.md](references/event-placement.md)
+- Choose `Exact` or `Slot` placement with `.Placement(...)` on the event settings
+- Override the mode for one view with `.EventPlacement(...)` on the view
+- Apply placement in the timeline views and the Month view
+- Keep it separate from `SpannedEventPlacement`, which decides where multi-day events are drawn
+
+### Fixed Rows
+📄 **Read:** [references/fixed-rows.md](references/fixed-rows.md)
+- Enable pinned resource rows with `FixedRows(...)` inside `Group(...)`
+- Map the initial fixed state with `.FixedField("Fixed")` on the resource builder
+- Customize the separator with `ShowSeparator`, `SeparatorTemplate`, `SeparatorPanelTemplate`, and `SeparatorTimeTemplate`
+- Add user pin and unpin controls through `ResourceHeaderTemplate`
+- Read the fixed rows with `getFixedResources()` and follow the `resourceFix`, `resourceFixed`, `resourceUnfix`, and `resourceUnfixed` action events
+
+### Summary Rows, Columns, and Group Summary
+📄 **Read:** [references/summary-rows-columns-and-group-summary.md](references/summary-rows-columns-and-group-summary.md)
+- Enable `SummaryRow(...)`, `SummaryColumn(...)`, or `GroupSummary(...)`
+- Set the time range of each cell with `CellUnit`. The allowed values differ between the row and the column.
+- Fill the values in templates, using `args.mode`, `args.startTime`, and `args.endTime`
+- Handle clicks with `SummaryCellClick`, and use `refreshSummary()` and `getSummaryCellDetails()`
+
+### Timeline Zoom
+📄 **Read:** [references/timeline-zoom.md](references/timeline-zoom.md)
+- Define ordered zoom levels with `ZoomLevels(...)`, each with a unique `Key`
+- Select the active level with `ZoomLevel`
+- Limit zoom levels to the timeline views
+
+### Undo and Redo
+📄 **Read:** [references/undo-redo.md](references/undo-redo.md)
+- Enable `UndoRedoSettings(...)` with `Enable` and `HistoryLimit`
+- Call `undo()`, `redo()`, `undoAll()`, `redoAll()`, `clearUndoRedoHistory()`, and `getUndoRedoHistory()`
+- Use `Ctrl + Z` with `AllowKeyboardInteraction`
+
+### Scroll Tracker and Partner Schedulers
+📄 **Read:** [references/scroll-tracker.md](references/scroll-tracker.md)
+- Read and set scroll positions with `getScrollPosition()` and `setScrollPosition()`
+- Scroll to a date, resource, or event with `scrollToTarget()`
+- Keep two Schedulers in step with the `ScrollChange` event and a guard flag
+
+### Drag Restriction
+📄 **Read:** [references/drag-restriction.md](references/drag-restriction.md)
+- Set `EventDragRestriction` to `None`, `Resource`, or `Time` on the Scheduler
+- Apply the restriction only when the events are grouped with `Group(...)`
 
 ### Views and Navigation
 📄 **Read:** [references/views.md](references/views.md)

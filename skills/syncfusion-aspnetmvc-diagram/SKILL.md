@@ -4,7 +4,7 @@ description: Use this skill whenever the user asks to create, configure, customi
 metadata:
   author: "Syncfusion Inc"
   category: "data-visualization"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion ASP.NET MVC Diagram Component

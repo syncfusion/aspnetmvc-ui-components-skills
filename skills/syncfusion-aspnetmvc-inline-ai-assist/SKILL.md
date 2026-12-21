@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-inline-ai-assist
 description: Implement Syncfusion ASP.NET MVC Inline AI Assist control. Use when building AI-powered inline text editing, prompt-response UIs, command popups, toolbar customization, response actions, voice input via speech-to-text, and localization in ASP.NET MVC Razor views. Triggers when user needs to integrate InlineAIAssist, configure CommandSettings, ResponseSettings, InlineToolbarSettings, EditorTemplate, ResponseTemplate, SpeechToTextSettings, or call methods like addResponse, executePrompt, showPopup, hidePopup in ASP.NET MVC applications.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion ASP.NET MVC Inline AI Assist

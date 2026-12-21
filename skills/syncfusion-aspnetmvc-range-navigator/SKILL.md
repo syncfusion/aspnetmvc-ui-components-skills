@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-range-navigator
 description: Implement interactive Range Navigator controls in ASP.NET MVC to enable data visualization and range selection. Trigger when user needs to scroll/navigate through data, select date ranges, display time-series data, combine with charts or grids, or create dashboards with interactive data exploration.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

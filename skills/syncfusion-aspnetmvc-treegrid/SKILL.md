@@ -4,7 +4,7 @@ description: "Implements Syncfusion EJ2 ASP.NET MVC TreeGrid component for hiera
 license: "SEE LICENSE IN license"
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Grid Components"
 ---
 

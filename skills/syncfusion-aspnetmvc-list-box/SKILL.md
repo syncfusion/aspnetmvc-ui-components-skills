@@ -4,7 +4,7 @@ description: "Implement the Syncfusion ASP.NET MVC ListBox component. Use this s
 license: "SEE LICENSE IN license"
 metadata:
   author: "Syncfusion"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Dropdowns & Lists"
 ---
 

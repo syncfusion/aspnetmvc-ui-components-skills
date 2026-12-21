@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-modern-rich-text-editor
 description: Implement the Syncfusion ASP.NET MVC Modern Rich Text Editor (Html.EJS().RichTextEditorUI) for WYSIWYG rich content editing. Use this skill for editor setup with the Syncfusion.AspNetMvc.RichTextEditorUI package, the Extensions property (Basic and Standard presets, individual extensions), toolbar and quick toolbar configuration, custom toolbar items, inline and block formatting, fonts and colors, lists and checklists, tables, hyperlinks, images, video and audio with upload endpoints, slash commands, emoji picker and mentions, collapsible sections, find and replace, print, source code view, import and export, AI Assist, comments, track changes, version history, real-time collaboration, keyboard shortcuts, paste cleanup, localization, editor events, and command-based programmatic control in ASP.NET MVC applications.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "File Viewers & Editors"
 ---
 

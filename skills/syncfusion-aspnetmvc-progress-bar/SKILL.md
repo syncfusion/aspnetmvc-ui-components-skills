@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-progress-bar
 description: Create and configure Syncfusion Progress Bar components for ASP.NET MVC applications. Use this skill whenever a user needs to display progress indicators, build file uploads with progress visualization, show data loading states, or implement task completion tracking using linear, circular, or semi-circular progress bars with animations, custom ranges, and interactive states.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "UI Indicators"
 ---
 

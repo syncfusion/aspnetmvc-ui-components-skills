@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-heatmap-chart
 description: Implement HeatMap and Bubble HeatMap visualizations in Syncfusion ASP.NET MVC. Create two-dimensional data visualizations with gradient/fixed colors, configure axes, bind data, customize appearance, and add interactive features. Master data label positioning, legend configuration, tooltip customization, cell selection, and event handling.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "HeatMaps"
 ---
 

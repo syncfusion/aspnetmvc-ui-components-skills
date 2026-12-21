@@ -4,7 +4,7 @@ description: Implement Syncfusion ASP.NET MVC Bullet Charts for data visualizati
 metadata:
   author: "Syncfusion"
   category: "Data Visualization"
-version: "34.1.29"
+version: "36.1.28"
 ---
 
 # Implementing Bullet Charts

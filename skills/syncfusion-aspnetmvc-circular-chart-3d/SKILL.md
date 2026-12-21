@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-circular-chart-3d
 description: Build interactive 3D circular charts (pie and donut) in ASP.NET MVC using Syncfusion controls. Trigger when user needs circular data visualization, pie charts, donut charts, percentage distribution, composition analysis, data labels, legends, tooltips, or print/export functionality for 3D circular chart visualizations.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Charts"
 ---
 

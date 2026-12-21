@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-scheduler
 description: Guide for implementing Syncfusion ASP.NET MVC Scheduler component. Use this skill whenever users need to create scheduling interfaces, calendar views, event management systems, appointment booking, resource scheduling, timeline views, recurring events, drag-drop calendars, or any time-based data visualization. Covers setup, data binding, views configuration, CRUD operations, resources, customization, and integration with remote services. Also covers event spacing, event placement (Exact or Slot), fixed (pinned) resource rows, summary rows and columns with group summary, timeline zoom levels, undo and redo, scroll tracker with partner Schedulers, and drag restriction.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Implementing Syncfusion ASP.NET MVC Scheduler

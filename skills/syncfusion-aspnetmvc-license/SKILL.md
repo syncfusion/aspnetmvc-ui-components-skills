@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-license
 description: "**LICENSE REGISTRATION GUIDE** — Assist with Syncfusion ASP.NET MVC EJ2 license key generation, registration in Global.asax.cs, troubleshooting, and error resolution. Use when: registering license keys, handling licensing errors, upgrading from trial to paid, generating platform-specific keys, or securing keys in production."
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   platform: "ASP.NET MVC"
 ---
 

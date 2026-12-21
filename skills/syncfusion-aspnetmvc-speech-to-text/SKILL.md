@@ -7,7 +7,7 @@ metadata:
   category: "Inputs"
   platform: "ASP.NET MVC"
   component: "SpeechToText"
-version: "34.1.29"
+version: "36.1.28"
 ---
 
 # Speech To Text Control - ASP.NET MVC

@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-stock-chart
 description: Build interactive stock charts and financial data visualizations using Syncfusion Essential JS 2 in ASP.NET MVC. Use this skill when users need to create candlestick charts, OHLC charts, track stock prices, display technical indicators, range/period selectors, trend lines, or analyze financial data with interactive features. Includes configuration for axes, themes, tooltips, exports, and accessibility.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

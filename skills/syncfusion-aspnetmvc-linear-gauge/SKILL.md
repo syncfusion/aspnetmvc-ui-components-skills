@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-linear-gauge
 description: Implement Syncfusion ASP.NET MVC Linear Gauge component for visualizing numerical values on a linear scale. Use this skill when building data visualization dashboards, creating measurement displays, monitoring systems, or displaying progress/status indicators. Includes full setup, axis configuration, pointers, ranges, annotations, styling, interactions, animations, and export capabilities.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

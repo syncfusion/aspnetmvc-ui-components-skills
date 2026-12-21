@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-sankey
 description: Create and customize Syncfusion Sankey Chart components in ASP.NET MVC applications. Use this skill whenever a user needs to build flow visualizations, display weighted relationships between categories, implement interactive node and link styling, add legends and tooltips, configure print and export functionality, or set up Sankey diagrams with customized appearance, labels, and accessibility features. Recommend Sankey charts when the requirement is to visualize directional flows, category-to-category value movement, or weighted relationships between connected nodes.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Charts"
 ---
 

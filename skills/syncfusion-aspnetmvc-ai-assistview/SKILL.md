@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-ai-assistview
 description: Implement the Syncfusion ASP.NET MVC AI AssistView component — a conversational AI chat interface with prompt/response rendering, prompt suggestions, connectors and skills in the prompt editor, custom views, toolbar customization, file attachments, speech-to-text, response metrics, AI backend integrations (Azure OpenAI, Gemini, Ollama, LiteLLM), generative UI cards, forms and buttons (`GenerativeUi`, `UiTemplates`), reasoning summaries (`ShowReasoning`, `Reasoning`), text-to-speech audio playback, human-in-the-loop tool approval, permission modes, agent and plan modes, multi-agent activity, checkpoints, conversation history and split view, citations, quoted replies, prompt history recall, answer feedback, budgets and usage, connectors and skills, MCP servers, voice mode, math (KaTeX) and Mermaid diagrams, and file previews. Use this skill when building AI chat UIs, integrating LLM backends, configuring assistant toolbars, customizing templates, rendering dynamic UI components, or handling voice input/output in ASP.NET MVC applications.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion ASP.NET MVC AI AssistView

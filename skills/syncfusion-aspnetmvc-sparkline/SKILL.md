@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-sparkline
 description: Implement Syncfusion ASP.NET MVC Sparkline component to create compact, space-efficient data visualizations. Use this skill when implementing sparklines with different types (line, column, area, pie, win-loss), configuring markers, range bands, tooltips, data labels, and user interactions. Includes getting started, customization, accessibility features, and migration from EJ1 APIs.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization - Charts"
 ---
 

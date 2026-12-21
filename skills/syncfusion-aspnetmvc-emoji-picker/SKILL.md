@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-emoji-picker
 description: "Implements the Syncfusion ASP.NET MVC Emoji Picker (@Html.EJS().EmojiPicker() HTML helper) in MVC views. Use this skill for the emoji palette popup, custom items and categories, search, recent emojis with persistence, popup size and custom triggers, icon and CSS styling, disabled state, accessibility, and handling the select, search and popup events."
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Inputs"
 ---
 

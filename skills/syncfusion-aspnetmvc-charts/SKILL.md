@@ -4,7 +4,7 @@ description: Complete implementation guide for Syncfusion ASP.NET MVC Chart comp
 metadata:
   author: "Syncfusion"
   category: "Data Visualization"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Implementing Syncfusion ASP.NET MVC Charts

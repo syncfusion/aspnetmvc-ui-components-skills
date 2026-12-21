@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-form-renderer
 description: Comprehensive guide to implementing, configuring, and customizing Syncfusion ASP.NET MVC Form Renderer forms from JSON schemas. Use when building or troubleshooting ASP.NET MVC forms, defining schemas, choosing supported field widgets, rendering wizard pages, matrix questions, or repeatable dynamic panels, laying out panels and form sections, binding dropdown and checkbox options, configuring grid data sources, applying validation and conditional rules, using expressions, handling submit/change/button events, or implementing grouped actions. Check the component support matrix before applying conditional rules.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion ASP.NET MVC Form Renderer

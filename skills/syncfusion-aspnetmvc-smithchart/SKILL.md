@@ -4,7 +4,7 @@ description: Implement Syncfusion Smith Chart component for ASP.NET MVC applicat
 metadata:
   author: "Syncfusion"
   category: "Data Visualization"
-version: "34.1.29"
+version: "36.1.28"
 ---
 
 # Implementing Syncfusion Smith Chart for ASP.NET MVC

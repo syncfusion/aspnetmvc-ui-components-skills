@@ -4,7 +4,7 @@ description: Implement Syncfusion Maps component for ASP.NET MVC to visualize ge
 metadata:
   author: "Syncfusion"
   category: "Data Visualization"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Implementing Syncfusion Maps for ASP.NET MVC

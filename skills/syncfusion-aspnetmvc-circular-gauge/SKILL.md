@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-circular-gauge
 description: Implement Syncfusion Circular Gauge in ASP.NET MVC applications for visualizing numeric values on circular scales. Learn setup, axes configuration, pointer customization, ranges, styling, annotations, interactions, and accessibility features. Always use this skill when developing circular gauge components that display data in circular/radial format.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Gauges"
 ---
 

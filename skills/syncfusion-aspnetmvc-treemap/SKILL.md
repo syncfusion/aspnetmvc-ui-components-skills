@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-treemap
 description: Implement and configure the Syncfusion ASP.NET MVC TreeMap component for hierarchical data visualization. Use this skill whenever the user needs to visualize hierarchical data, create nested rectangles for tree structures, apply color mapping, configure drill-down navigation, set up legends and tooltips, or work with any TreeMap-specific features in ASP.NET MVC applications.
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
   category: "Data Visualization"
 ---
 

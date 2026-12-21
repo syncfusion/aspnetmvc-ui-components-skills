@@ -3,7 +3,7 @@ name: syncfusion-aspnetmvc-datepicker
 title: Implementing Syncfusion DatePicker (ASP.NET MVC)
 platform: aspnetmvc
 description: Guide to implement and customize the Syncfusion DatePicker component using the Syncfusion.EJ2.MVC5 HTML Helper API.
-version: "34.1.29"
+version: "36.1.28"
 ---
 
 # Implementing DatePicker — ASP.NET MVC

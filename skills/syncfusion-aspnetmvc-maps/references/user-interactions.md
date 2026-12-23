@@ -17,6 +17,7 @@
   - [Selection for Polygons](#selection-for-polygons)
   - [Initial Selection](#initial-selection)
   - [Programmatic Selection](#programmatic-selection)
+  - [Shape Selected Event Arguments](#shape-selected-event-arguments)
 - [Highlight](#highlight)
   - [Enable Highlight](#enable-highlight)
   - [Highlight for Bubbles](#highlight-for-bubbles)
@@ -383,6 +384,67 @@ Auto-zoom to fit all markers:
     }
 </script>
 ```
+
+### Shape Selected Event Arguments
+
+The `ShapeSelected` event arguments include `x` and `y`. They hold the viewport coordinates (`clientX` and `clientY`) of the mouse or touch interaction that selected the shape. Use them to place a popup or context menu at the selected shape.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `x` | number | Viewport X coordinate (`clientX`) of the selecting interaction |
+| `y` | number | Viewport Y coordinate (`clientY`) of the selecting interaction |
+
+Check that `x` and `y` exist before you use them. Set the popup position with `px` units and `position: fixed`. This uses the same coordinate space as `x` and `y`.
+
+```cshtml
+@Html.EJS().Maps("container").Layers(layer =>
+{
+    layer
+        .SelectionSettings(selection => selection
+            .Enable(true)
+            .Fill("#00FF00")
+            .Border(b => b
+                .Color("#FFFFFF")
+                .Width(2)))
+        .ShapeData(ViewBag.MapData)
+        .Add();
+}).ShapeSelected("onShapeSelected").Render()
+
+<div id="shapePopup" class="shape-popup"></div>
+
+<style>
+    .shape-popup {
+        position: fixed;
+        display: none;
+        z-index: 1000;
+        padding: 10px 14px;
+        background-color: #ffffff;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        pointer-events: none;
+    }
+</style>
+
+<script>
+    function onShapeSelected(args) {
+        var popup = document.getElementById("shapePopup");
+
+        if (!popup || args.x === undefined || args.y === undefined) {
+            return;
+        }
+
+        // Use textContent so that shape names are never parsed as HTML.
+        popup.textContent = "X: " + args.x + ", Y: " + args.y;
+        popup.style.left = args.x + "px";
+        popup.style.top = args.y + "px";
+        popup.style.display = "block";
+    }
+</script>
+```
+
+Set `textContent` instead of `innerHTML` for popup text. Shape and GeoJSON property values come from data, so they must not be inserted as HTML.
 
 ## Highlight
 

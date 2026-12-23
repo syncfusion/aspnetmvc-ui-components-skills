@@ -113,6 +113,22 @@ Use Numeric axis for continuous numerical data on both X and Y axes.
 })
 ```
 
+#### Decimal Intervals and Labels (`AllowDecimals`)
+
+Use `AllowDecimals` (`bool`, default `true`) on numeric (`Double`) axes to control whether decimal intervals and labels appear:
+
+- `true` (default): Allows decimal intervals and labels when required.
+- `false`: Displays only whole-number intervals and labels.
+
+```cshtml
+@Html.EJS().Chart3D("chart3d").PrimaryYAxis(axis =>
+{
+    axis.ValueType(Syncfusion.EJ2.Charts.ValueType.Double);
+    axis.AllowDecimals(false);
+    axis.Title("Revenue ($)");
+}).Render()
+```
+
 ### Numeric Axis Configuration Examples
 
 **Example 1: Currency Format**

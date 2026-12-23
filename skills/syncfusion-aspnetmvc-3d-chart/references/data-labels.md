@@ -6,6 +6,7 @@
 - [Label Positioning](#label-positioning)
 - [Label Formatting](#label-formatting)
 - [Advanced Customization](#advanced-customization)
+- [Handling Overlapping Data Labels](#handling-overlapping-data-labels)
 - [Common Use Cases](#common-use-cases)
 
 ## Overview
@@ -24,7 +25,7 @@ Data labels display values directly on chart data points, making it easy to read
 Display values on all data points:
 
 ```csharp
-@Html.EJS().Chart("container")
+@Html.EJS().Chart3D("container")
     .Series(series =>
     {
         series.DataSource((IEnumerable<object>)Model)
@@ -298,6 +299,185 @@ Rotate labels:
     });
 })
 ```
+
+## Handling Overlapping Data Labels
+
+Use the `labelIntersectAction` property to specify how overlapping data labels are handled.
+
+The following options are available:
+
+- `None`: Displays all data labels without changing their positions, even when they overlap.
+- `RelocateVertically`: Relocates overlapping data labels vertically.
+- `RelocateHorizontally`: Relocates overlapping data labels horizontally.
+
+The `RelocateVertically` and `RelocateHorizontally` options enable the Smart Data Label feature and are supported only for the `StackingColumn` and `StackingBar` series. These options improve readability by relocating overlapping data labels and connecting them to their corresponding data points using connector lines.
+
+Use the `smartLabelSettings` property to customize the appearance and position of relocated data labels. The following settings are available:
+
+- `background`: Specifies the background color of the relocated data label.
+- `pointerShape`: Specifies the pointer shape of the relocated data label.
+- `border`: Customizes the color, width, and dash array of the relocated data label border.
+- `connectorLineStyle`: Customizes the color and width of the connector line.
+- `offset`: Specifies the distance by which the data label is relocated. This property is applicable only when `labelIntersectAction` is set to `RelocateVertically`.
+
+The following example demonstrates how to relocate overlapping data labels vertically in a stacking column 3D Chart:
+
+```cshtml
+@(Html.EJS().Chart3D("container")
+    .Title("Quarterly Sales")
+    .Height("260px")
+    .PrimaryXAxis(axis => axis
+        .ValueType(Syncfusion.EJ2.Charts.ValueType.Category)
+        .Title("Quarter"))
+    .PrimaryYAxis(axis => axis
+        .Title("Sales")
+        .Minimum(0)
+        .Maximum(8)
+        .Interval(1))
+    .Series(series =>
+    {
+        series.DataSource(ViewBag.ChartData)
+            .Type(Syncfusion.EJ2.Charts.Chart3DSeriesType.StackingColumn)
+            .XName("Quarter")
+            .YName("ProductA")
+            .Name("Product A")
+            .DataLabel(label => label
+                .Visible(true)
+                .Position(Syncfusion.EJ2.Charts.Chart3DDataLabelPosition.Middle)
+                .Format("Value: {value}")
+                .Font(font => font.Size("14px"))
+                .LabelIntersectAction("RelocateVertically")
+                .SmartLabelSettings(settings => settings
+                    .Background("#ffffff")
+                    .PointerShape("Arrow")
+                    .Border(border => border
+                        .Color("#808080")
+                        .Width(1)
+                        .DashArray("2,2"))
+                    .ConnectorLineStyle(line => line
+                        .Color("#808080")
+                        .Width(1))
+                    .Offset(10)))
+            .Add();
+        series.DataSource(ViewBag.ChartData)
+            .Type(Syncfusion.EJ2.Charts.Chart3DSeriesType.StackingColumn)
+            .XName("Quarter")
+            .YName("ProductB")
+            .Name("Product B")
+            .DataLabel(label => label
+                .Visible(true)
+                .Position(Syncfusion.EJ2.Charts.Chart3DDataLabelPosition.Middle)
+                .Format("Value: {value}")
+                .Font(font => font.Size("14px"))
+                .LabelIntersectAction("RelocateVertically")
+                .SmartLabelSettings(settings => settings
+                    .Background("#ffffff")
+                    .PointerShape("Arrow")
+                    .Border(border => border
+                        .Color("#808080")
+                        .Width(1)
+                        .DashArray("2,2"))
+                    .ConnectorLineStyle(line => line
+                        .Color("#808080")
+                        .Width(1))
+                    .Offset(10)))
+            .Add();
+        series.DataSource(ViewBag.ChartData)
+            .Type(Syncfusion.EJ2.Charts.Chart3DSeriesType.StackingColumn)
+            .XName("Quarter")
+            .YName("ProductC")
+            .Name("Product C")
+            .DataLabel(label => label
+                .Visible(true)
+                .Position(Syncfusion.EJ2.Charts.Chart3DDataLabelPosition.Middle)
+                .Format("Value: {value}")
+                .Font(font => font.Size("14px"))
+                .LabelIntersectAction("RelocateVertically")
+                .SmartLabelSettings(settings => settings
+                    .Background("#ffffff")
+                    .PointerShape("Arrow")
+                    .Border(border => border
+                        .Color("#808080")
+                        .Width(1)
+                        .DashArray("2,2"))
+                    .ConnectorLineStyle(line => line
+                        .Color("#808080")
+                        .Width(1))
+                    .Offset(10)))
+            .Add();
+        series.DataSource(ViewBag.ChartData)
+            .Type(Syncfusion.EJ2.Charts.Chart3DSeriesType.StackingColumn)
+            .XName("Quarter")
+            .YName("ProductD")
+            .Name("Product D")
+            .DataLabel(label => label
+                .Visible(true)
+                .Position(Syncfusion.EJ2.Charts.Chart3DDataLabelPosition.Middle)
+                .Format("Value: {value}")
+                .Font(font => font.Size("14px"))
+                .LabelIntersectAction("RelocateVertically")
+                .SmartLabelSettings(settings => settings
+                    .Background("#ffffff")
+                    .PointerShape("Arrow")
+                    .Border(border => border
+                        .Color("#808080")
+                        .Width(1)
+                        .DashArray("2,2"))
+                    .ConnectorLineStyle(line => line
+                        .Color("#808080")
+                        .Width(1))
+                    .Offset(10)))
+            .Add();
+    })
+    .Render())
+```
+
+Use the following controller data:
+
+```csharp
+public ActionResult Index()
+{
+    List<ChartData> chartData = new List<ChartData>
+    {
+        new ChartData { Quarter = "Q1", ProductA = 1.1, ProductB = 1.2, ProductC = 1.1, ProductD = 1.2 },
+        new ChartData { Quarter = "Q2", ProductA = 1.2, ProductB = 1.1, ProductC = 1.2, ProductD = 1.1 },
+        new ChartData { Quarter = "Q3", ProductA = 1.1, ProductB = 1.1, ProductC = 1.2, ProductD = 1.2 },
+        new ChartData { Quarter = "Q4", ProductA = 1.2, ProductB = 1.2, ProductC = 1.1, ProductD = 1.1 }
+    };
+    ViewBag.ChartData = chartData;
+    return View();
+}
+
+public class ChartData
+{
+    public string Quarter { get; set; }
+    public double ProductA { get; set; }
+    public double ProductB { get; set; }
+    public double ProductC { get; set; }
+    public double ProductD { get; set; }
+}
+```
+
+To relocate overlapping data labels horizontally, set `labelIntersectAction` to `RelocateHorizontally` and omit `offset`:
+
+```csharp
+.DataLabel(label => label
+    .Visible(true)
+    .Position(Syncfusion.EJ2.Charts.Chart3DDataLabelPosition.Middle)
+    .LabelIntersectAction("RelocateHorizontally")
+    .SmartLabelSettings(settings => settings
+        .Background("#ffffff")
+        .PointerShape("Arrow")
+        .Border(border => border
+            .Color("#808080")
+            .Width(1)
+            .DashArray("2,2"))
+        .ConnectorLineStyle(line => line
+            .Color("#808080")
+            .Width(1))))
+```
+
+> **Note:** Smart data labels are supported only for the `StackingColumn` and `StackingBar` series. The `offset` property is applicable only when `labelIntersectAction` is set to `RelocateVertically`.
 
 ## Common Use Cases
 

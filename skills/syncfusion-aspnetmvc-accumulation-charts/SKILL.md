@@ -107,6 +107,7 @@ Comprehensive data label configuration:
 - Enabling and positioning data labels
 - Inside vs Outside label placement
 - Smart label arrangement (prevents overlapping)
+- Smart placement of outside Pie/doughnut labels (EJ2 36.1.1: labels avoid title/legend, may be hidden when no space fits; tune with TextWrap, MaxWidth, LabelOverflow)
 - Creating custom label templates
 - Text mapping from data source
 - Format options (percentages, values, custom)

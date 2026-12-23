@@ -22,6 +22,7 @@
   - [Calculate Moving Average for Line Series](#calculate-moving-average-for-line-series)
   - [Filter Data by Date Range](#filter-data-by-date-range)
   - [Aggregate Data (Daily to Weekly)](#aggregate-data-daily-to-weekly)
+- [Data Grouping](#data-grouping)
 - [Performance Tips](#performance-tips)
 
 ## Overview
@@ -668,6 +669,49 @@ public class StockDataPoint
     }
 </script>
 ```
+
+## Data Grouping
+
+Data grouping combines dense time-series points into larger time intervals (such as 5 minutes, 30 minutes, or 1 hour) so the chart stays readable and responsive. Set the grouping options in the series `dataGrouping` settings. Apply them in the `Load` event, because the grouping settings are applied on the client.
+
+| Property | Description |
+|---|---|
+| `enabled` | Turns grouping on or off. When off, every raw point is drawn and the other grouping properties have no effect. |
+| `forced` | Groups even when all visible points already fit in the plot area. By default, grouping happens only when points would crowd the chart. |
+| `groupAll` | Groups the complete series first, then crops to the visible range. By default, the chart crops first and then groups, so groups can change as the visible range changes. |
+| `groupPixelWidth` | Target width, in pixels, of each grouped point. Smaller values give shorter time units; larger values give fewer, wider groups. |
+| `approximation` | How values in a group combine into one point: `Average`, `Open`, `Close`, `High`, `Low`, or `Sum`. |
+| `units` | Time intervals available for grouping, such as `[{ intervalType: 'Minutes', intervals: [30] }]`. The chart picks a unit that fits the `groupPixelWidth` target. |
+| `anchor` | Where each grouped point sits inside its interval: `Start`, `Middle`, or `End`. |
+| `firstAnchor` | Anchor for the first grouped point only: `Start`, `Middle`, `End`, or `FirstPoint` (aligns with the first raw point). `null` inherits `anchor`. |
+| `lastAnchor` | Anchor for the last grouped point only: `Start`, `Middle`, `End`, or `LastPoint` (aligns with the last raw point). `null` inherits `anchor`. |
+
+```cshtml
+@Html.EJS().StockChart("stockchart")
+    .Load("stockLoad")
+    .EnableSelector(false)
+    .EnablePeriodSelector(false)
+    .Series(series =>
+    {
+        series.DataSource(ViewBag.StockData)
+              .Type(Syncfusion.EJ2.Charts.ChartSeriesType.Line)
+              .XName("x").YName("close").Add();
+    }).Render()
+
+<script>
+    function stockLoad(args) {
+        args.stockChart.series[0].dataGrouping = {
+            enabled: true,
+            groupPixelWidth: 80,
+            approximation: 'Average',
+            units: [{ intervalType: 'Minutes', intervals: [30] }],
+            anchor: 'Start'
+        };
+    }
+</script>
+```
+
+To change settings at runtime, update `stockChart.series[0].dataGrouping`, then call `stockChart.refresh()`.
 
 ## Performance Tips
 

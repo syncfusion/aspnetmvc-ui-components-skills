@@ -5,6 +5,7 @@
 - [Enabling Tooltips](#enabling-tooltips)
 - [Tooltip Formatting](#tooltip-formatting)
 - [Tooltip Customization](#tooltip-customization)
+- [Access Complete Datasource of the Hovered Cell](#access-complete-datasource-of-the-hovered-cell)
 - [Interactive Features](#interactive-features)
 - [Common Use Cases](#common-use-cases)
 
@@ -234,6 +235,73 @@ Control spacing inside tooltip:
     });
 })
 ```
+
+## Access Complete Datasource of the Hovered Cell
+
+Use `args.data` in `TooltipRender` to show fields from the datasource record that the HeatMap does not plot. `args.value` holds only the rendered cell value. `args.data` holds the full record behind the hovered cell, so the tooltip can show fields such as an owner, a target or a region without changing the datasource.
+
+What `args.data` contains depends on the binding type:
+
+- JSON cell binding: the complete JSON object for the hovered cell.
+- JSON table binding: the complete JSON row object for the hovered cell.
+- Array cell binding: the complete array for the hovered cell.
+- Array table binding: the complete row array for the hovered cell.
+
+Customizing the tooltip content does not modify the underlying datasource.
+
+Check that `args.data` exists before you read fields from it. Use `args.value` for the plotted value and `args.data` for the other fields.
+
+```cshtml
+@Html.EJS().HeatMap("container")
+    .DataSource(new HeatMapData
+    {
+        IsJsonData = true,
+        AdaptorType = Syncfusion.EJ2.HeatMap.AdaptorType.Cell,
+        XDataMapping = "Employee",
+        YDataMapping = "Month",
+        ValueMapping = "Revenue",
+        Data = (IEnumerable<object>)Model
+    })
+    .XAxis(xaxis =>
+    {
+        xaxis.Labels(new List<string> { "Nancy", "Andrew" });
+        xaxis.ValueType(Syncfusion.EJ2.HeatMap.ValueType.Category);
+    })
+    .YAxis(yaxis =>
+    {
+        yaxis.Labels(new List<string> { "Jan", "Feb" });
+        yaxis.ValueType(Syncfusion.EJ2.HeatMap.ValueType.Category);
+    })
+    .CellSettings(cellSettings =>
+    {
+        cellSettings.ShowLabel(true);
+        cellSettings.Format("${value}K");
+    })
+    .Tooltip(tooltip => tooltip.Visible(true))
+    .TooltipRender("onTooltipRender")
+    .Render()
+
+<script>
+    function onTooltipRender(args) {
+        var record = args.data;
+
+        if (!record) {
+            return;
+        }
+
+        // Return plain text lines. Do not build HTML strings here.
+        args.content = [
+            "Employee: " + record.Employee,
+            "Month: " + record.Month,
+            "Revenue: $" + record.Revenue + "K",
+            "Target: $" + record.Target + "K",
+            "Region: " + record.Region
+        ];
+    }
+</script>
+```
+
+Do not read `args.data` as a plain value. It is a record, not a number.
 
 ## Interactive Features
 

@@ -272,6 +272,7 @@ Events related to layer rendering and shape interactions.
 | **ShapeSelected** | Triggers when a shape is selected | [ShapeSelected](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Maps.Maps.html#Syncfusion_EJ2_Maps_Maps_ShapeSelected) |
 | **DataLabelRendering** | Triggers before data-label gets rendered | [DataLabelRendering](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Maps.Maps.html#Syncfusion_EJ2_Maps_Maps_DataLabelRendering) |
 
+
 ---
 
 ### Marker & Bubble Events

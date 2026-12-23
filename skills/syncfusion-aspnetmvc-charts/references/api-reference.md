@@ -265,7 +265,7 @@ When all built-in tools are required, omit `Tools`:
 | DataLabel | ChartDataLabelSettings | null | Data label settings | [Link](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.ChartSeries.html#Syncfusion_EJ2_Charts_ChartSeries_DataLabel) |
 | Border | ChartBorder | null | Series border settings | [Link](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.ChartSeries.html#Syncfusion_EJ2_Charts_ChartSeries_Border) |
 | Animation | ChartAnimation | null | Series animation configuration | [Link](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.ChartSeries.html#Syncfusion_EJ2_Charts_ChartSeries_Animation) |
-| EmptyPointSettings | ChartEmptyPointSettings | null | Empty point rendering behavior | [Link](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.ChartSeries.html#Syncfusion_EJ2_Charts_ChartSeries_EmptyPointSettings) |
+| EmptyPointSettings | ChartEmptyPointSettings | null | Empty point rendering behavior (`Mode`, `Fill`, `Border`; see [empty-points.md](empty-points.md)) | [Link](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.ChartSeries.html#Syncfusion_EJ2_Charts_ChartSeries_EmptyPointSettings) |
 | Trendlines | List<ChartTrendline> | null | Trendline configuration | [Link](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.ChartSeries.html#Syncfusion_EJ2_Charts_ChartSeries_Trendlines) |
 | Segments | List<ChartSegment> | null | Segment-specific styling | [Link](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.ChartSeries.html#Syncfusion_EJ2_Charts_ChartSeries_Segments) |
 

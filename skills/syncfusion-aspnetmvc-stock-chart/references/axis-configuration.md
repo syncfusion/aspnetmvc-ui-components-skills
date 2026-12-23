@@ -200,6 +200,22 @@ For numeric X values (indices, sequences):
     })
     .Render())
 
+#### Decimal Intervals and Labels (`AllowDecimals`)
+
+Use `AllowDecimals` (`bool`, default `true`) on numeric (`Double`) axes to control whether decimal intervals and labels appear:
+
+- `true` (default): Allows decimal intervals and labels when required.
+- `false`: Displays only whole-number intervals and labels.
+
+```cshtml
+@(Html.EJS().StockChart("stockChartDecimals")
+    .PrimaryYAxis(yaxis =>
+        yaxis.ValueType(Syncfusion.EJ2.Charts.ValueType.Double)
+             .AllowDecimals(false)
+    )
+    .Render())
+```
+
 <script>
     var numericData = [
         { index: 1, value: 120 },

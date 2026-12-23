@@ -5,6 +5,7 @@
 - [Enabling Data Labels](#enabling-data-labels)
 - [Label Positioning](#label-positioning)
 - [Smart Label Arrangement](#smart-label-arrangement)
+  - [Smart placement of outside labels](#smart-placement-of-outside-labels)
 - [Label Templates](#label-templates)
 - [Text Mapping](#text-mapping)
 - [Format Options](#format-options)
@@ -143,17 +144,169 @@ Prevent label overlapping with smart label arrangement:
 )
 ```
 
+`EnableSmartLabels` is `true` by default, so you do not need to set it. It is shown above for clarity.
+
 **How Smart Labels Work:**
 1. Detects potential label collisions
-2. Shifts labels vertically to prevent overlap
+2. Moves labels to free space near their slice
 3. Adjusts connector line positioning
-4. Prioritizes readability over exact positioning
+4. Hides a label when no space is found, instead of drawing a very long connector
 
 **When to Use:**
 - Many data points with small segments
 - Outside label positioning
 - Variable data point counts
 - Mobile/responsive designs
+
+### Smart placement of outside labels
+
+From EJ2 36.1.1 the placement of outside labels in Pie and doughnut charts changed. There is no new property; existing properties behave differently.
+
+**Applies when all of these are true:**
+- `EnableSmartLabels` is `true` (default).
+- Series `Type` is `Pie` (a doughnut is a Pie with `InnerRadius`).
+- `DataLabel` `Visible(true)` and `Position(AccumulationLabelPosition.Outside)`.
+- Series `Radius` is a percentage or pixel value (or not set), not a data field name.
+
+**Behaviour:**
+1. Labels and connectors stay inside the plot area that remains after the title, subtitle and legend are laid out. They never cover the title, subtitle (multi-line, any `TextAlignment`) or legend, and a connector never crosses them. This still holds after a legend toggle or resize.
+2. When the series `Radius` is below 80%, the title position is `Top` and there is no subtitle, the title is drawn next to the pie. Only labels that touch it move.
+3. A label first tries the slot just below the previous label on the same side, then searches up and down near its slice, at most max(2 × label height, pie radius) away. If nothing fits, the label is hidden. Connector length is capped (about pie radius + connector length + label height).
+4. Connectors do not touch another label, its connector, or the 12 px gap between a connector end and its label, and do not pass through the pie.
+5. Labels near the top or bottom apex (within 30% of the radius from the vertical centre) may flip to the other side when a neighbour has no room. A label hidden in the first pass is retried on the other side.
+6. A `Template` label that overlaps nothing keeps its position. Its connector ends at the label edge.
+7. A moved label is fitted to the space. `TextWrap.Wrap` or `TextWrap.AnyWhere` wraps the text. `TextWrap.Normal` with `LabelOverflow.Ellipsis` (default) trims with `...`. `LabelOverflow.Clip` cuts the text. A label with no readable text left is hidden. With `Wrap`/`AnyWhere` or `MaxWidth` set, every label is re-measured at its final spot. `MaxWidth` (default null) is an upper bound on label width.
+8. With more than 30 points the search uses bigger steps for performance.
+
+**Not affected:** Funnel, Pyramid, `Position(Inside)`, `EnableSmartLabels(false)`, and Pie with `Radius` mapped to a data field.
+
+**Backward compatibility:** no API change, but label positions may differ from older versions, and some labels that used to draw with very long connectors are now hidden. If a label is hidden, prefer these fixes over disabling smart labels:
+- Make the chart larger.
+- Reduce the series `Radius`.
+- Use `TextWrap(TextWrap.Wrap)` with `MaxWidth`.
+- Reduce the number of slices with the legend or `GroupTo`.
+
+**Defaults:**
+
+| Setting | Default |
+|---|---|
+| `EnableSmartLabels` | `true` |
+| `DataLabel.Visible` | `false` |
+| `DataLabel.Position` | `Inside` |
+| `DataLabel.TextWrap` | `Normal` |
+| `DataLabel.TextOverflow` | `LabelOverflow.Ellipsis` |
+| `DataLabel.MaxWidth` | null (no limit) |
+| `DataLabel.ConnectorStyle` | type `Line`, length null (drawn as 4%) |
+| Series `Radius` | null (drawn as 80%) |
+
+**Complete sample (doughnut with outside labels)**
+
+Controller:
+
+```csharp
+using System.Collections.Generic;
+using System.Web.Mvc;
+
+namespace MyApp.Controllers
+{
+    public class AccumulationController : Controller
+    {
+        public ActionResult OutsideLabels()
+        {
+            ViewBag.BrowserData = new List<BrowserShare>
+            {
+                new BrowserShare { X = "Chrome",  Y = 62, Text = "Chrome: 62%" },
+                new BrowserShare { X = "Safari",  Y = 21, Text = "Safari: 21%" },
+                new BrowserShare { X = "Edge",    Y = 11, Text = "Edge: 11%" },
+                new BrowserShare { X = "Firefox", Y = 4,  Text = "Firefox: 4%" },
+                new BrowserShare { X = "Opera",   Y = 2,  Text = "Opera: 2%" }
+            };
+            return View();
+        }
+    }
+
+    public class BrowserShare
+    {
+        public string X { get; set; }
+        public double Y { get; set; }
+        public string Text { get; set; }
+    }
+}
+```
+
+View (OutsideLabels.cshtml):
+
+```cshtml
+@(Html.EJS().AccumulationChart("container")
+    .Title("Browser Share")
+    .Series(series =>
+    {
+        series.Type(Syncfusion.EJ2.Charts.AccumulationType.Pie)
+              .DataSource(ViewBag.BrowserData)
+              .XName("X")
+              .YName("Y")
+              .InnerRadius("50%")
+              .DataLabel(dl => dl
+                  .Visible(true)
+                  .Position(Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside)
+                  .Name("Text")
+                  .ConnectorStyle(cs => cs
+                      .Type(Syncfusion.EJ2.Charts.ConnectorType.Line)
+                      .Length("20px")))
+              .Add();
+    })
+    .Render()
+)
+
+@Html.EJS().ScriptManager()
+```
+
+Expected output: all five labels are outside the doughnut, none covers the title, no labels overlap, and all are inside the chart.
+
+**Tuning:** fit long labels by wrapping or clipping them:
+
+```cshtml
+.DataLabel(dl => dl
+    .Visible(true)
+    .Position(Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside)
+    .Name("Text")
+    .TextWrap(Syncfusion.EJ2.Charts.TextWrap.Wrap)
+    .MaxWidth(80))
+
+// or keep one line and cut the text instead of "..."
+.DataLabel(dl => dl
+    .Visible(true)
+    .Position(Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside)
+    .Name("Text")
+    .TextOverflow(Syncfusion.EJ2.Charts.LabelOverflow.Clip)
+    .MaxWidth(80))
+```
+
+**Disable:** to turn off smart placement (labels may then overlap each other or the title), set it on the chart, not on the series:
+
+```cshtml
+@(Html.EJS().AccumulationChart("container")
+    .EnableSmartLabels(false)
+    .Series(series =>
+    {
+        series.Type(Syncfusion.EJ2.Charts.AccumulationType.Pie)
+              .DataSource(ViewBag.BrowserData)
+              .XName("X")
+              .YName("Y")
+              .DataLabel(dl => dl.Visible(true).Position(Syncfusion.EJ2.Charts.AccumulationLabelPosition.Outside).Name("Text"))
+              .Add();
+    })
+    .Render()
+)
+```
+
+Empty point `XValueMode`/`XValueText` settings are for Cartesian charts only and do not apply to accumulation charts.
+
+**API reference:**
+- [AccumulationDataLabelSettings (MVC)](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.AccumulationDataLabelSettings.html)
+- [EnableSmartLabels (MVC)](https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.Charts.AccumulationChart.html#Syncfusion_EJ2_Charts_AccumulationChart_EnableSmartLabels)
+- [enableSmartLabels (EJ2)](https://ej2.syncfusion.com/documentation/api/accumulation-chart/accumulationChartModel/#enablesmartlabels)
+- [AccumulationDataLabelSettingsModel (EJ2)](https://ej2.syncfusion.com/documentation/api/accumulation-chart/accumulationDataLabelSettingsModel/)
 
 ## Label Templates
 
@@ -440,7 +593,7 @@ Wrap long label text to fit within constraints:
 
 | Value | Description | Behavior |
 |-------|-------------|----------|
-| `Normal` | No wrapping | Text extends as needed |
+| `Normal` (default) | No wrapping | Single line; trimmed with `...` (`LabelOverflow.Ellipsis`, default) or cut (`LabelOverflow.Clip`) when space is short |
 | `Wrap` | Word wrap | Breaks at word boundaries |
 | `AnyWhere` | Character wrap | Breaks anywhere to fit |
 
@@ -632,7 +785,7 @@ Here's a comprehensive example with multiple label features:
 ### Label Visibility
 1. **Limit Data Points:** 3-10 points for optimal readability
 2. **Choose Inside or Outside:** Based on segment size
-3. **Enable Smart Labels:** Always for outside positioning
+3. **Keep Smart Labels on:** `EnableSmartLabels` is `true` by default; keep it for outside positioning
 4. **Test Responsive:** Verify labels on different screen sizes
 
 ### Content Guidelines

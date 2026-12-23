@@ -23,7 +23,6 @@ Data binding connects your chart to various data sources including arrays, JSON 
 - [Real-Time Data Updates](#real-time-data-updates)
 - [Data Editing](#data-editing)
 - [Empty Points Handling](#empty-points-handling)
-  - [Gap Mode](#gap-mode)
   - [Empty Point Modes](#empty-point-modes)
   - [Custom Empty Point Style](#custom-empty-point-style)
 - [Complex Data Binding](#complex-data-binding)
@@ -394,49 +393,20 @@ Enable data editing directly on the chart.
 
 ## Empty Points Handling
 
-Handle missing or null data gracefully.
-
-### Gap Mode
-
-Leave gaps for null values:
+Handle missing or null data with `EmptyPointSettings` on the series. Use a nullable y field (`double?`) in your model.
 
 ```cshtml
-@{
-    var dataWithNulls = new[] {
-        new { X = "Jan", Y = 35 },
-        new { X = "Feb", Y = (double?)null },
-        new { X = "Mar", Y = 34 },
-        new { X = "Apr", Y = (double?)null },
-        new { X = "May", Y = 40 }
-    };
-}
-
-@Html.EJS().Chart("gapChart").Series(series =>
-    {
-        series.DataSource(dataWithNulls)
-              .XName("X")
-              .YName("Y")
-              .EmptyPointSettings(empty => empty
-                  .Mode(Syncfusion.EJ2.Charts.EmptyPointMode.Gap))
-              .Add();
-    }).Render()
+.EmptyPointSettings(empty => empty.Mode(Syncfusion.EJ2.Charts.EmptyPointMode.Gap))
 ```
 
 ### Empty Point Modes
 
-```cshtml
-// Gap - Leave empty space
-.EmptyPointSettings(empty => empty.Mode(Syncfusion.EJ2.Charts.EmptyPointMode.Gap))
-
-// Zero - Treat as zero
-.EmptyPointSettings(empty => empty.Mode(Syncfusion.EJ2.Charts.EmptyPointMode.Zero))
-
-// Average - Calculate average of neighbors
-.EmptyPointSettings(empty => empty.Mode(Syncfusion.EJ2.Charts.EmptyPointMode.Average))
-
-// Drop - Remove from series
-.EmptyPointSettings(empty => empty.Mode(Syncfusion.EJ2.Charts.EmptyPointMode.Drop))
-```
+| Mode | Behaviour |
+|---|---|
+| `Gap` (default) | Point not drawn; line breaks |
+| `Zero` | Drawn as 0 |
+| `Average` | Drawn as the average of the neighbours |
+| `Drop` | Point hidden; on a Category axis the category is removed when every `Drop` series is empty there |
 
 ### Custom Empty Point Style
 
@@ -446,6 +416,8 @@ Leave gaps for null values:
     .Fill("#FF0000")
     .Border(b => b.Width(2).Color("#000")))
 ```
+
+For the full rules, null x-values (`XValueMode`/`XValueText`) and a complete view + controller sample, see [empty-points.md](empty-points.md).
 
 ## Complex Data Binding
 

@@ -88,6 +88,15 @@ Use this skill when you need to:
 - Strip lines for region highlighting
 - Axis ranges and intervals
 
+### Axis Break
+
+📄 **Read:** [references/axis-break.md](references/axis-break.md)
+- Hide an unused or large empty axis range with `Breaks`
+- `Enable`, `Start`, `End`, and `Gap`
+- `LineType`, `Amplitude`, and `Frequency` for break lines
+- `Fill`, `Opacity`, and `Border` for gap appearance
+- Repeating breaks with `IsRepeat`, `RepeatEvery`, and `RepeatUntil`
+
 ### Data Binding
 
 📄 **Read:** [references/data-binding.md](references/data-binding.md)
@@ -100,8 +109,16 @@ Use this skill when you need to:
 - Dynamic data updates
 - Real-time data updates
 - Data editing capabilities
-- Empty points and null value handling
+- Empty points and null value handling (details in empty-points.md)
 - Data source configuration patterns
+
+### Empty Points
+
+📄 **Read:** [references/empty-points.md](references/empty-points.md)
+- `EmptyPointSettings` on the series: `Mode` (Gap, Zero, Drop, Average), `Fill`, `Border`
+- `Drop` mode removes a category when every `Drop` series is empty there (Category axis)
+- `XValueMode` / `XValueText` for null x-values (EJ2 36.1.1, Category axis only; verify your package exposes them)
+- Complete view + controller sample, expected output, common mistakes
 
 ### Data Markers
 

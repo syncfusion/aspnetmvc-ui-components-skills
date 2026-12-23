@@ -72,6 +72,22 @@ Default axis type for numerical data.
 - `Minimum` / `Maximum` - Axis range
 - `Interval` - Label interval
 - `RangePadding` - Padding around data range (None, Normal, Additional, Round)
+- `AllowDecimals` - `bool` (default `true`). Applies only to numeric (`Double`) axes; `true` allows decimal intervals and labels when required, `false` displays only whole-number intervals and labels.
+
+#### Decimal Intervals and Labels (`AllowDecimals`)
+
+Use `AllowDecimals` (`bool`, default `true`) on numeric (`Double`) axes to control whether decimal intervals and labels appear:
+
+- `true` (default): Allows decimal intervals and labels when required.
+- `false`: Displays only whole-number intervals and labels.
+
+```cshtml
+@Html.EJS().Chart("chart").PrimaryYAxis(py => py
+    .ValueType(Syncfusion.EJ2.Charts.ValueType.Double)
+    .AllowDecimals(false)
+    .Title("Value")
+).Render()
+```
 
 ### DateTime Axis
 

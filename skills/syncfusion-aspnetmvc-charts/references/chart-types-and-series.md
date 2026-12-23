@@ -575,12 +575,14 @@ series.PointColorMapping("Color")  // Use property from data
 
 ### Empty Points
 
-Handle missing data:
+Handle missing data with `EmptyPointSettings` on the series:
 
 ```cshtml
 series.EmptyPointSettings(empty => empty.Mode(Syncfusion.EJ2.Charts.EmptyPointMode.Gap))
-// Modes: Gap, Zero, Average, Drop
+// Modes: Gap (default), Zero, Average, Drop
 ```
+
+For what each mode does, `Drop` category removal, null x-values and a complete sample, see [empty-points.md](empty-points.md).
 
 ## When to Use Each Chart Type
 
